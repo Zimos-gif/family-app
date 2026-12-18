@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>График дел</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070913;
+      --surface: rgba(17, 22, 42, 0.72);
+      --surface-elev: rgba(24, 31, 58, 0.8);
+      --ink: #f4f6ff;
+      --muted: #8e98bd;
+      --line: rgba(148, 163, 225, 0.14);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background:
+        radial-gradient(60% 45% at 12% 8%, rgba(56, 189, 248, 0.19), transparent 65%),
+        radial-gradient(55% 45% at 88% 12%, rgba(236, 72, 153, 0.17), transparent 65%),
+        radial-gradient(60% 50% at 50% 95%, rgba(16, 185, 129, 0.15), transparent 70%),
+        linear-gradient(180deg, #070913 0%, #0a0e1d 55%, #070913 100%);
+    }
+
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(rgba(148, 163, 225, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 225, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 25%, #000 20%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 25%, #000 20%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-elev {
+      background: var(--surface-elev);
+      border: 1px solid rgba(148, 163, 225, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .glow-cyan {
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4), 0 0 28px rgba(56, 189, 248, 0.18), 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+    .glow-pink {
+      box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.4), 0 0 28px rgba(244, 114, 182, 0.18), 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+    .glow-emerald {
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.38), 0 0 26px rgba(52, 211, 153, 0.16), 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    .check-pop {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .check-pop:active { transform: scale(0.95); }
+
+    .toast-enter {
+      animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .ring-transition {
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    select option {
+      background: #11162a;
+      color: #f4f6ff;
+    }
+  </style>
+  <meta name="theme-color" content="#070913" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+</head>
+<body class="min-h-screen pb-24">
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+
+  <!-- First-Time Role Picker Screen -->
+  <div id="rolePickerScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md space-y-6">
+      <div class="text-center space-y-2.5">
+        <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 text-white flex items-center justify-center mx-auto shadow-[0_0_32px_rgba(99,102,241,0.55)]">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+            <path d="m9.5 14.5 1.8 1.8 3.5-3.8" />
+          </svg>
+        </div>
+        <p class="text-sm text-[#8e98bd]">Выбери свой профиль</p>
+      </div>
+
+      <div class="space-y-3">
+        <button data-pick-role="kirill" class="w-full glass glow-cyan rounded-3xl p-4 flex items-center justify-between gap-3 bg-gradient-to-r from-cyan-500/[0.15] to-blue-600/[0.1] hover:from-cyan-500/[0.24] text-left check-pop">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-2xl shrink-0">🧑‍💻</span>
+            <div class="min-w-0">
+              <p id="pickerKirillName" class="text-lg font-extrabold text-white truncate">Кирилл</p>
+              <p class="text-xs text-sky-200/80 font-medium">Мои дела, готовка и бонусы</p>
+            </div>
+          </div>
+          <svg class="text-sky-300 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <button data-pick-role="sister" class="w-full glass glow-pink rounded-3xl p-4 flex items-center justify-between gap-3 bg-gradient-to-r from-fuchsia-500/[0.15] to-pink-600/[0.1] hover:from-fuchsia-500/[0.24] text-left check-pop">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-400/35 flex items-center justify-center text-2xl shrink-0">👧</span>
+            <div class="min-w-0">
+              <p id="pickerSisterName" class="text-lg font-extrabold text-white truncate">Настя</p>
+              <p class="text-xs text-pink-200/80 font-medium">Мои дела, готовка и бонусы</p>
+            </div>
+          </div>
+          <svg class="text-pink-300 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <button data-pick-role="parents" class="w-full glass glow-emerald rounded-3xl p-4 flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-500/[0.15] to-teal-600/[0.1] hover:from-emerald-500/[0.24] text-left check-pop">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-2xl shrink-0">👨‍👩‍👧‍👦</span>
+            <div class="min-w-0">
+              <p class="text-lg font-extrabold text-white">Родители</p>
+              <p class="text-xs text-emerald-200/80 font-medium">Просмотр, бонусы за готовку и выплаты</p>
+            </div>
+          </div>
+          <svg class="text-emerald-300 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <p class="text-center text-[11px] text-[#697399]">Сменить профиль потом можно в настройках ⚙️</p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="hidden">
+    <header class="sticky top-0 z-30 bg-[#070913]/82 backdrop-blur-xl border-b border-white/[0.08]">
+      <div class="max-w-3xl mx-auto px-4 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="headerAvatar" class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0"></div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <h1 id="headerTitle" class="text-base sm:text-lg font-extrabold tracking-tight leading-tight truncate text-white">График дел</h1>
+              </div>
+              <div class="flex items-center gap-1.5 min-w-0">
+                  <p id="weekLabel" class="text-xs text-[#8e98bd] font-medium truncate"></p>
+                  <span id="syncBadge" class="inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0" title="Статус синхронизации"></span>
+                </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="prevWeekBtn" title="Предыдущая неделя" class="w-9 h-9 rounded-xl glass-elev flex items-center justify-center text-[#c7d0f0] hover:text-white hover:border-cyan-400/40 check-pop">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="nextWeekBtn" title="Следующая неделя" class="w-9 h-9 rounded-xl glass-elev flex items-center justify-center text-[#c7d0f0] hover:text-white hover:border-cyan-400/40 check-pop">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button id="settingsBtn" title="Настройки" class="w-9 h-9 rounded-xl glass-elev flex items-center justify-center text-[#c7d0f0] hover:text-white hover:border-fuchsia-400/40 check-pop">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.26 1.3.73 1.77.47.47 1.11.73 1.77.73H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="appMain" class="max-w-3xl mx-auto px-4 pt-4 space-y-4"></main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#151c36]/95 backdrop-blur-xl border border-cyan-400/35 text-white text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-[0_0_24px_rgba(56,189,248,0.28)] whitespace-nowrap"></div>
+
+  <!-- Mandatory Cooking Dish Modal -->
+  <div id="cookingModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm">
+    <div class="glass w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 border-white/15 bg-[#0e1326]/95">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold flex items-center gap-2"><span>🍲</span><span>Что приготовил(а)?</span></h2>
+        <button id="closeCookingBtn" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#c7d0f0] hover:bg-white/15 check-pop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <label class="block">
+          <span class="text-xs font-medium text-[#8e98bd]">Название блюда (обязательно)</span>
+          <input id="cookingDishInput" type="text" maxlength="60" placeholder="Например: борщ, паста, сырники" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-sm text-white placeholder-[#697399] focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/25" />
+        </label>
+        <label class="block">
+          <span class="text-xs font-medium text-[#8e98bd]">День недели</span>
+          <select id="cookingDaySelect" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-sm font-medium text-white focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/25"></select>
+        </label>
+      </div>
+      <button id="submitCookingBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-[#03160f] text-sm font-extrabold shadow-[0_0_20px_rgba(52,211,153,0.4)] hover:brightness-110 check-pop">Отметить готовку ✓</button>
+    </div>
+  </div>
+
+  <!-- Add Extra Chore Modal -->
+  <div id="extraModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm">
+    <div class="glass w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 border-white/15 bg-[#0e1326]/95">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold flex items-center gap-2"><span>⭐</span><span>Дополнительное дело</span></h2>
+        <button id="closeExtraBtn" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#c7d0f0] hover:bg-white/15 check-pop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <label class="block">
+          <span class="text-xs font-medium text-[#8e98bd]">Тип дела</span>
+          <select id="extraTypeSelect" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-sm font-semibold text-white focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25">
+            <option value="kitchen">🍳 Дополнительная уборка на кухне (+50 ₴)</option>
+            <option value="cooking">🍲 Дополнительная готовка (решают родители)</option>
+            <option value="other">✨ Другое дело (решают родители)</option>
+          </select>
+        </label>
+        <label class="block">
+          <span id="extraTitleLabel" class="text-xs font-medium text-[#8e98bd]">Описание</span>
+          <input id="extraTitleInput" type="text" maxlength="60" placeholder="Например: убрал(а) кухню вне графика" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-sm text-white placeholder-[#697399] focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25" />
+        </label>
+        <label class="block">
+          <span class="text-xs font-medium text-[#8e98bd]">День недели</span>
+          <select id="extraDaySelect" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-sm font-medium text-white focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25"></select>
+        </label>
+      </div>
+      <button id="submitExtraBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-[#120d02] text-sm font-extrabold shadow-[0_0_22px_rgba(251,191,36,0.35)] hover:brightness-110 check-pop">Добавить дело ⭐</button>
+    </div>
+  </div>
+
+  <!-- Parent Bonus Decision Modal -->
+  <div id="bonusRewardModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm">
+    <div class="glass w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 border-white/15 bg-[#0e1326]/95">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold">Назначить бонус (₴)</h2>
+        <button id="closeBonusRewardBtn" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#c7d0f0] hover:bg-white/15 check-pop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="bonusRewardDesc" class="text-sm text-[#c7d0f0]"></p>
+      <label class="block">
+        <span class="text-xs font-medium text-[#8e98bd]">Сумма бонуса, ₴</span>
+        <input id="bonusRewardInput" type="number" min="0" step="10" placeholder="Например: 50" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-base font-bold text-white focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/25" />
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-quick-uah="30" class="px-3 py-1.5 rounded-xl bg-white/[0.07] border border-white/10 text-xs font-bold hover:bg-white/15">30 ₴</button>
+        <button type="button" data-quick-uah="50" class="px-3 py-1.5 rounded-xl bg-white/[0.07] border border-white/10 text-xs font-bold hover:bg-white/15">50 ₴</button>
+        <button type="button" data-quick-uah="70" class="px-3 py-1.5 rounded-xl bg-white/[0.07] border border-white/10 text-xs font-bold hover:bg-white/15">70 ₴</button>
+        <button type="button" data-quick-uah="100" class="px-3 py-1.5 rounded-xl bg-white/[0.07] border border-white/10 text-xs font-bold hover:bg-white/15">100 ₴</button>
+      </div>
+      <button id="saveBonusRewardBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-[#03160f] text-sm font-extrabold hover:brightness-110 check-pop">Сохранить сумму</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm">
+    <div class="glass w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-5 border-white/15 bg-[#0e1326]/95">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold tracking-tight">Настройки</h2>
+        <button id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#c7d0f0] hover:bg-white/15 check-pop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#8e98bd]">Профиль</h3>
+        <button id="switchProfileBtn" class="w-full py-2.5 px-3 rounded-xl bg-white/[0.07] border border-white/12 text-white text-sm font-semibold hover:bg-white/[0.12] transition flex items-center justify-center gap-2">
+          <span>🔄</span><span>Сменить профиль (выйти к выбору)</span>
+        </button>
+      </div>
+
+      <div class="space-y-3 pt-2 border-t border-white/[0.08]">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#8e98bd]">Имена и ставки</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block">
+            <span class="text-xs font-medium text-[#8e98bd]">Брат</span>
+            <input id="inputKirillName" type="text" maxlength="20" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-sm font-semibold text-white focus:outline-none focus:border-cyan-400" />
+          </label>
+          <label class="block">
+            <span class="text-xs font-medium text-[#8e98bd]">Сестра</span>
+            <input id="inputSisterName" type="text" maxlength="20" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-sm font-semibold text-white focus:outline-none focus:border-pink-400" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block">
+            <span class="text-xs font-medium text-[#8e98bd]">За неделю (5/5), ₴</span>
+            <input id="inputBaseAmount" type="number" min="0" step="10" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-sm font-semibold text-white focus:outline-none focus:border-emerald-400" />
+          </label>
+          <label class="block">
+            <span class="text-xs font-medium text-[#8e98bd]">Доп. кухня, ₴</span>
+            <input id="inputExtraKitchenAmount" type="number" min="0" step="10" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-sm font-semibold text-white focus:outline-none focus:border-amber-400" />
+          </label>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-white/[0.08]">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#8e98bd]">Данные</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="exportJsonBtn" class="py-2.5 px-3 rounded-xl bg-white/[0.07] border border-white/10 text-white text-xs font-semibold hover:bg-white/[0.12] transition">Скачать JSON</button>
+          <label class="py-2.5 px-3 rounded-xl bg-white/[0.07] border border-white/10 text-white text-xs font-semibold hover:bg-white/[0.12] transition text-center cursor-pointer">
+            Загрузить JSON
+            <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="resetWeekBtn" class="w-full py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold hover:bg-rose-500/25 transition">Очистить текущую неделю</button>
+      </div>
+
+      <button id="saveSettingsBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-fuchsia-500 text-white text-sm font-bold shadow-[0_0_24px_rgba(99,102,241,0.4)] hover:brightness-110 check-pop">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="confirmResetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="glass w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4 text-center border-white/15 bg-[#0e1326]/95">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-center mx-auto text-2xl">🧹</div>
+      <div>
+        <h3 class="text-base font-extrabold">Очистить неделю?</h3>
+        <p class="text-xs text-[#8e98bd] mt-1">Все отметки и бонусы только за выбранную неделю будут удалены.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="cancelResetBtn" class="py-2.5 rounded-xl bg-white/10 text-sm font-semibold hover:bg-white/15">Отмена</button>
+        <button id="confirmResetBtn" class="py-2.5 rounded-xl bg-rose-500 text-white text-sm font-bold hover:bg-rose-400">Очистить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DAYS = [
+      { idx: 0, short: 'Пн', full: 'Понедельник', kitchen: 'sister', chinchilla: null },
+      { idx: 1, short: 'Вт', full: 'Вторник', kitchen: 'kirill', chinchilla: null },
+      { idx: 2, short: 'Ср', full: 'Среда', kitchen: 'sister', chinchilla: null },
+      { idx: 3, short: 'Чт', full: 'Четверг', kitchen: 'kirill', chinchilla: 'sister' },
+      { idx: 4, short: 'Пт', full: 'Пятница', kitchen: 'free', chinchilla: null },
+      { idx: 5, short: 'Сб', full: 'Суббота', kitchen: 'kirill', chinchilla: null },
+      { idx: 6, short: 'Вс', full: 'Воскресенье', kitchen: 'sister', chinchilla: 'kirill' },
+    ];
+
+    const STORAGE_KEY = 'family_chores_state_v3';
+    const ROLE_KEY = 'family_chores_role_v3';
+
+    function getMonday(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function formatWeekKey(monday) {
+      const y = monday.getFullYear();
+      const m = String(monday.getMonth() + 1).padStart(2, '0');
+      const d = String(monday.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseWeekKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function getTodayIdx() {
+      const day = new Date().getDay();
+      return day === 0 ? 6 : day - 1;
+    }
+
+    function formatWeekRange(weekKey) {
+      const mon = parseWeekKey(weekKey);
+      const sun = addDays(mon, 6);
+      const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+      const currentMonKey = formatWeekKey(getMonday(new Date()));
+      const range = mon.getMonth() === sun.getMonth()
+        ? `${mon.getDate()}–${sun.getDate()} ${months[sun.getMonth()]}`
+        : `${mon.getDate()} ${months[mon.getMonth()]} – ${sun.getDate()} ${months[sun.getMonth()]}`;
+      return weekKey === currentMonKey ? `Эта неделя · ${range}` : range;
+    }
+
+    function defaultState() {
+      return {
+        settings: {
+          kirillName: 'Кирилл',
+          sisterName: 'Настя',
+          baseAmount: 300,
+          extraKitchenAmount: 50,
+        },
+        weeks: {}
+      };
+    }
+
+    function ensureWeek(st, weekKey) {
+      if (!st.weeks[weekKey]) {
+        st.weeks[weekKey] = {
+          kitchen: {},
+          chinchilla: {},
+          cooking: { kirill: null, sister: null }, // { dayIdx, dish } or null
+          fridayOwner: null,
+          extras: [] // { id, person, category: 'kitchen'|'cooking'|'other', title, dayIdx, reward: number|null, ts }
+        };
+      }
+      const w = st.weeks[weekKey];
+      // Normalize legacy cooking values (number -> object)
+      ['kirill', 'sister'].forEach(p => {
+        if (typeof w.cooking[p] === 'number') {
+          w.cooking[p] = { dayIdx: w.cooking[p], dish: 'Домашнее блюдо' };
+        }
+      });
+      return w;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && parsed.weeks) return parsed;
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function setSyncDot(status, titleText) {
+      const dot = document.getElementById('syncBadge');
+      if (!dot) return;
+      dot.title = titleText || '';
+      dot.className = 'inline-block w-2 h-2 rounded-full shrink-0 ' + (
+        status === 'online'
+          ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]'
+          : status === 'saving'
+            ? 'bg-cyan-400 animate-pulse'
+            : status === 'offline'
+              ? 'bg-rose-400'
+              : 'bg-amber-400'
+      );
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (typeof window.__cloudSave === 'function') {
+        window.__cloudSave(state);
+      }
+    }
+
+    window.__applyCloudState = function(remoteState) {
+      if (remoteState && remoteState.settings && remoteState.weeks) {
+        state = remoteState;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        render();
+      }
+    };
+    window.__setSyncDot = setSyncDot;
+
+    function loadSavedRole() {
+      try {
+        const r = localStorage.getItem(ROLE_KEY);
+        if (r === 'kirill' || r === 'sister' || r === 'parents') return r;
+      } catch (e) {}
+      return null;
+    }
+
+    function saveRole(role) {
+      try {
+        if (role) localStorage.setItem(ROLE_KEY, role);
+        else localStorage.removeItem(ROLE_KEY);
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let activeRole = loadSavedRole(); // null shows picker
+    let currentWeekKey = formatWeekKey(getMonday(new Date()));
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.remove('toast-enter');
+      void el.offsetWidth;
+      el.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getPersonName(person) {
+      return person === 'kirill' ? state.settings.kirillName : state.settings.sisterName;
+    }
+
+    function getPersonTheme(person) {
+      if (person === 'kirill') {
+        return {
+          glow: 'glow-cyan',
+          accentText: 'text-sky-300',
+          bar: 'from-cyan-400 to-blue-500',
+          ringStroke: '#38bdf8',
+          ringGlow: 'rgba(56,189,248,0.65)',
+          heroGrad: 'from-cyan-500/[0.16] via-[#11162a]/80 to-blue-600/[0.12]',
+          doneBtn: 'bg-gradient-to-r from-cyan-500 to-blue-500 border-transparent text-white shadow-[0_0_16px_rgba(56,189,248,0.45)]',
+          avatarCls: 'bg-sky-500/20 border border-sky-400/40 shadow-[0_0_18px_rgba(56,189,248,0.3)]',
+          emoji: '🧑‍💻',
+        };
+      }
+      return {
+        glow: 'glow-pink',
+        accentText: 'text-pink-300',
+        bar: 'from-fuchsia-400 to-pink-500',
+        ringStroke: '#f472b6',
+        ringGlow: 'rgba(244,114,182,0.65)',
+        heroGrad: 'from-fuchsia-500/[0.16] via-[#11162a]/80 to-pink-600/[0.12]',
+        doneBtn: 'bg-gradient-to-r from-fuchsia-500 to-pink-500 border-transparent text-white shadow-[0_0_16px_rgba(244,114,182,0.45)]',
+        avatarCls: 'bg-pink-500/20 border border-pink-400/40 shadow-[0_0_18px_rgba(244,114,182,0.3)]',
+        emoji: '👧',
+      };
+    }
+
+    function getStats(weekData, person) {
+      const myKitchenDays = DAYS.filter(d => d.kitchen === person);
+      const kitchenDone = myKitchenDays.filter(d => Boolean(weekData.kitchen[d.idx])).length;
+      const kitchenTotal = myKitchenDays.length;
+
+      const myChinDays = DAYS.filter(d => d.chinchilla === person);
+      const chinDone = myChinDays.filter(d => Boolean(weekData.chinchilla[d.idx])).length;
+      const chinTotal = myChinDays.length;
+
+      const cookingObj = weekData.cooking[person];
+      const cookingDone = cookingObj ? 1 : 0;
+      const cookingTotal = 1;
+
+      const mandatoryDone = kitchenDone + chinDone + cookingDone;
+      const mandatoryTotal = kitchenTotal + chinTotal + cookingTotal;
+      const allMandatoryDone = mandatoryDone === mandatoryTotal;
+
+      const baseAmount = Number(state.settings.baseAmount) || 0;
+      const extraKitchenRate = Number(state.settings.extraKitchenAmount) || 0;
+
+      const fridayBonus = weekData.fridayOwner === person ? 1 : 0;
+      const myExtras = weekData.extras.filter(e => e.person === person);
+
+      let extraKitchenCount = fridayBonus;
+      let fixedBonusMoney = fridayBonus * extraKitchenRate;
+      let pendingCount = 0;
+
+      myExtras.forEach(ex => {
+        if (ex.category === 'kitchen') {
+          extraKitchenCount += 1;
+          fixedBonusMoney += extraKitchenRate;
+        } else {
+          if (typeof ex.reward === 'number' && !Number.isNaN(ex.reward)) {
+            fixedBonusMoney += ex.reward;
+          } else {
+            pendingCount += 1;
+          }
+        }
+      });
+
+      const earnedBase = allMandatoryDone ? baseAmount : 0;
+      const totalMoney = earnedBase + fixedBonusMoney;
+      const pct = mandatoryTotal > 0 ? Math.round((mandatoryDone / mandatoryTotal) * 100) : 0;
+
+      return {
+        kitchenDone, kitchenTotal,
+        chinDone, chinTotal,
+        cookingDone, cookingTotal, cookingObj,
+        mandatoryDone, mandatoryTotal, allMandatoryDone,
+        fridayBonus,
+        extras: myExtras,
+        extraKitchenCount,
+        bonusCount: fridayBonus + myExtras.length,
+        earnedBase,
+        baseAmount,
+        fixedBonusMoney,
+        pendingCount,
+        totalMoney,
+        pct,
+      };
+    }
+
+    function toggleKitchen(dayIdx, person) {
+      const week = ensureWeek(state, currentWeekKey);
+      const day = DAYS[dayIdx];
+      if (day.kitchen === 'free') {
+        if (week.fridayOwner === person) {
+          week.fridayOwner = null;
+          showToast('Пятничная уборка снята');
+        } else {
+          week.fridayOwner = person;
+          showToast(`Пятница отмечена: +${state.settings.extraKitchenAmount} ₴ ⭐`);
+        }
+      } else {
+        const next = !week.kitchen[dayIdx];
+        if (next) week.kitchen[dayIdx] = true;
+        else delete week.kitchen[dayIdx];
+        showToast(next ? 'Кухня отмечена ✓' : 'Отметка снята');
+      }
+      saveState();
+      render();
+    }
+
+    function toggleChinchilla(dayIdx) {
+      const week = ensureWeek(state, currentWeekKey);
+      const next = !week.chinchilla[dayIdx];
+      if (next) week.chinchilla[dayIdx] = true;
+      else delete week.chinchilla[dayIdx];
+      showToast(next ? 'Клетка шиншилл убрана ✓' : 'Отметка снята');
+      saveState();
+      render();
+    }
+
+    function removeExtra(id) {
+      const week = ensureWeek(state, currentWeekKey);
+      week.extras = week.extras.filter(e => e.id !== id);
+      saveState();
+      showToast('Дело удалено');
+      render();
+    }
+
+    function renderCheckbox(checked, styleType) {
+      if (!checked) {
+        return `
+          <span class="w-8 h-8 rounded-xl border-2 border-white/20 bg-white/[0.04] flex items-center justify-center shrink-0 transition-all text-transparent">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+        `;
+      }
+      const cls = styleType === 'amber'
+        ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-[#120d02] shadow-[0_0_16px_rgba(251,191,36,0.55)]'
+        : 'bg-gradient-to-br from-emerald-400 to-teal-500 text-[#03160f] shadow-[0_0_16px_rgba(52,211,153,0.55)]';
+      return `
+        <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${cls}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+      `;
+    }
+
+    function renderProgressRing(pct, stroke, glowColor, size = 76) {
+      const r = 30;
+      const circ = 2 * Math.PI * r;
+      const offset = circ - (pct / 100) * circ;
+      return `
+        <div class="relative shrink-0 flex items-center justify-center" style="width:${size}px;height:${size}px;">
+          <svg class="-rotate-90 w-full h-full" viewBox="0 0 76 76">
+            <circle cx="38" cy="38" r="${r}" stroke="rgba(255,255,255,0.09)" stroke-width="7" fill="none"/>
+            <circle cx="38" cy="38" r="${r}" stroke="${stroke}" stroke-width="7" fill="none" stroke-linecap="round"
+              stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+              class="ring-transition" style="filter: drop-shadow(0 0 7px ${glowColor});"/>
+          </svg>
+          <span class="absolute text-base font-black tracking-tight text-white">${pct}%</span>
+        </div>
+      `;
+    }
+
+    function renderWeekOverviewSection(week, subtitleText) {
+      const isCurrentWeek = currentWeekKey === formatWeekKey(getMonday(new Date()));
+      const todayIdx = getTodayIdx();
+      return `
+        <section class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Обзор недели</h2>
+            <p class="text-xs text-[#8e98bd]">${escapeHtml(subtitleText)}</p>
+          </div>
+          <div class="overflow-x-auto no-scrollbar">
+            <table class="w-full text-left border-collapse min-w-[320px]">
+              <thead>
+                <tr class="text-[11px] uppercase tracking-wider text-[#8e98bd] border-b border-white/[0.08]">
+                  <th class="py-2 pr-2 font-bold">День</th>
+                  <th class="py-2 px-2 font-bold">Кухня</th>
+                  <th class="py-2 pl-2 font-bold">Шиншиллы</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.06] text-sm">
+                ${DAYS.map(d => {
+                  const isToday = isCurrentWeek && d.idx === todayIdx;
+                  const kitchenDone = d.kitchen === 'free' ? Boolean(week.fridayOwner) : Boolean(week.kitchen[d.idx]);
+                  const kitchenOwner = d.kitchen === 'free'
+                    ? (week.fridayOwner ? getPersonName(week.fridayOwner) : 'Ничейный день')
+                    : getPersonName(d.kitchen);
+                  const kitchenBadge = kitchenDone
+                    ? (d.kitchen === 'free'
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 text-xs font-bold">★ ${escapeHtml(kitchenOwner)}</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold">✓ ${escapeHtml(kitchenOwner)}</span>`)
+                    : (d.kitchen === 'free'
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-400/20 text-amber-300 text-xs font-medium">✨ +${state.settings.extraKitchenAmount} ₴</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[#9aa4c7] text-xs font-medium">• ${escapeHtml(kitchenOwner)}</span>`);
+
+                  const chinHtml = d.chinchilla
+                    ? (week.chinchilla[d.idx]
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold">✓ ${escapeHtml(getPersonName(d.chinchilla))}</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[#9aa4c7] text-xs font-medium">• ${escapeHtml(getPersonName(d.chinchilla))}</span>`)
+                    : `<span class="text-xs text-[#4f5878]">—</span>`;
+
+                  return `
+                    <tr class="${isToday ? 'bg-cyan-500/[0.07]' : ''}">
+                      <td class="py-2.5 pr-2 font-bold whitespace-nowrap ${isToday ? 'text-cyan-300' : 'text-white'}">${d.short}${isToday ? ' •' : ''}</td>
+                      <td class="py-2.5 px-2">${kitchenBadge}</td>
+                      <td class="py-2.5 pl-2">${chinHtml}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderChildView(person) {
+      const week = ensureWeek(state, currentWeekKey);
+      const st = getStats(week, person);
+      const name = getPersonName(person);
+      const th = getPersonTheme(person);
+      const todayIdx = getTodayIdx();
+      const isCurrentWeek = currentWeekKey === formatWeekKey(getMonday(new Date()));
+      const todayDay = DAYS[todayIdx];
+
+      const todayTasks = [];
+      if (todayDay.kitchen === person) {
+        todayTasks.push({
+          type: 'kitchen',
+          dayIdx: todayIdx,
+          icon: '🍳',
+          title: 'Уборка на кухне',
+          subtitle: 'По графику на сегодня',
+          done: Boolean(week.kitchen[todayIdx]),
+          isBonus: false,
+        });
+      } else if (todayDay.kitchen === 'free') {
+        todayTasks.push({
+          type: 'kitchen',
+          dayIdx: todayIdx,
+          icon: '✨',
+          title: `Уборка на кухне (пятница · +${state.settings.extraKitchenAmount} ₴)`,
+          subtitle: week.fridayOwner && week.fridayOwner !== person
+            ? `Уже взял(а): ${getPersonName(week.fridayOwner)}`
+            : 'Ничейный день — можно заработать бонус!',
+          done: week.fridayOwner === person,
+          isBonus: true,
+        });
+      }
+      if (todayDay.chinchilla === person) {
+        todayTasks.push({
+          type: 'chinchilla',
+          dayIdx: todayIdx,
+          icon: '🐭',
+          title: 'Уборка клетки у шиншилл',
+          subtitle: 'По графику на сегодня',
+          done: Boolean(week.chinchilla[todayIdx]),
+          isBonus: false,
+        });
+      }
+
+      const todayHtml = isCurrentWeek ? `
+        <section class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-widest text-[#8e98bd]">Сегодня · ${todayDay.full}</p>
+              <h2 class="text-lg font-extrabold mt-0.5 text-white">Дела на день</h2>
+            </div>
+          </div>
+          ${todayTasks.length > 0 ? `
+            <div class="space-y-2.5">
+              ${todayTasks.map(t => `
+                <button data-action="${t.type === 'kitchen' ? 'toggle-kitchen' : 'toggle-chin'}" data-day="${t.dayIdx}" data-person="${person}"
+                  class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left transition-all check-pop ${
+                    t.done
+                      ? (t.isBonus
+                          ? 'bg-amber-500/12 border-amber-400/40 shadow-[0_0_20px_rgba(251,191,36,0.12)]'
+                          : 'bg-emerald-500/12 border-emerald-400/40 shadow-[0_0_20px_rgba(52,211,153,0.12)]')
+                      : 'bg-white/[0.04] border-white/[0.09] hover:border-white/20 hover:bg-white/[0.06]'
+                  }">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-xl bg-white/[0.06] flex items-center justify-center text-xl shrink-0">${t.icon}</span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-bold text-sm ${t.done ? 'line-through text-[#8e98bd]' : 'text-white'}">${t.title}</span>
+                      </div>
+                      <p class="text-xs text-[#8e98bd] mt-0.5">${escapeHtml(t.subtitle)}</p>
+                    </div>
+                  </div>
+                  ${renderCheckbox(t.done, t.isBonus ? 'amber' : 'emerald')}
+                </button>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.08] p-4 flex items-center gap-3">
+              <span class="text-2xl">🎉</span>
+              <div>
+                <p class="text-sm font-bold text-white">На сегодня обязательных дел нет</p>
+                <p class="text-xs text-[#8e98bd] mt-0.5">Можно отметить готовку недели или добавить дополнительное дело ниже.</p>
+              </div>
+            </div>
+          `}
+        </section>
+      ` : '';
+
+      const cookingSubtitle = st.cookingObj
+        ? `${escapeHtml(st.cookingObj.dish)} · ${DAYS[st.cookingObj.dayIdx]?.short || ''}`
+        : 'Нажми, чтобы написать блюдо';
+
+      const pendingLabel = st.pendingCount > 0 ? ` + ${st.pendingCount} на решении` : '';
+
+      return `
+        <!-- Progress & Money Hero -->
+        <section class="glass ${th.glow} rounded-3xl p-4 sm:p-5 bg-gradient-to-br ${th.heroGrad}">
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-bold uppercase tracking-widest ${th.accentText}">Недельный прогресс</p>
+              <h2 class="text-xl sm:text-2xl font-black mt-0.5 tracking-tight text-white">${escapeHtml(name)}: ${st.mandatoryDone} / ${st.mandatoryTotal}</h2>
+              <div class="flex flex-wrap gap-1.5 mt-2.5">
+                <span class="px-2 py-0.5 rounded-lg bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-[#dbe2ff]">Кухня ${st.kitchenDone}/${st.kitchenTotal}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-[#dbe2ff]">Шиншиллы ${st.chinDone}/${st.chinTotal}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-[#dbe2ff]">Готовка ${st.cookingDone}/${st.cookingTotal}</span>
+              </div>
+            </div>
+            ${renderProgressRing(st.pct, th.ringStroke, th.ringGlow)}
+          </div>
+
+          <div class="w-full h-2 bg-white/[0.08] rounded-full overflow-hidden mt-4">
+            <div class="h-full bg-gradient-to-r ${th.bar} rounded-full transition-all duration-500" style="width:${st.pct}%; box-shadow: 0 0 12px ${th.ringGlow};"></div>
+          </div>
+
+          <div class="mt-3.5 pt-3 border-t border-white/[0.09] flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <p class="text-[11px] text-[#8e98bd] font-semibold">Норма ${st.baseAmount} ₴ ${st.allMandatoryDone ? '<span class="text-emerald-300">✓ выполнено</span>' : `(ещё ${st.mandatoryTotal - st.mandatoryDone} дел)`}</p>
+            </div>
+            <div class="text-right">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-sm font-black shadow-[0_0_14px_rgba(52,211,153,0.2)]">
+                💰 ${st.totalMoney} ₴
+              </span>
+              ${pendingLabel ? `<p class="text-[10px] text-amber-300 font-bold mt-1">${pendingLabel}</p>` : ''}
+            </div>
+          </div>
+        </section>
+
+        ${todayHtml}
+
+        <!-- Mandatory Weekly Cooking -->
+        <section class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-white">Готовка · 1 раз в неделю</h3>
+              <p class="text-xs text-[#8e98bd]">Обязательно напиши, что именно приготовил(а)</p>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${st.cookingDone ? 'bg-emerald-500/20 border border-emerald-400/35 text-emerald-300' : 'bg-white/[0.07] border border-white/10 text-[#8e98bd]'}">${st.cookingDone}/1</span>
+          </div>
+          <div class="flex items-stretch gap-2">
+            <button data-action="open-cooking" data-person="${person}"
+              class="flex-1 flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left transition-all check-pop ${
+                st.cookingDone
+                  ? 'bg-emerald-500/12 border-emerald-400/40 shadow-[0_0_18px_rgba(52,211,153,0.14)]'
+                  : 'bg-white/[0.04] border-white/[0.09] hover:border-white/20'
+              }">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-white/[0.06] flex items-center justify-center text-xl shrink-0">🍲</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold ${st.cookingDone ? 'text-emerald-200' : 'text-white'}">Обязательная готовка</p>
+                  <p class="text-xs text-[#8e98bd] truncate">${cookingSubtitle}</p>
+                </div>
+              </div>
+              ${renderCheckbox(Boolean(st.cookingDone), 'emerald')}
+            </button>
+            ${st.cookingDone ? `
+              <button data-action="clear-cooking" data-person="${person}" title="Снять отметку"
+                class="px-3 rounded-2xl bg-white/[0.05] border border-white/10 text-[#8e98bd] hover:text-rose-300 hover:border-rose-400/30 text-xs font-bold check-pop">
+                Снять
+              </button>
+            ` : ''}
+          </div>
+        </section>
+
+        <!-- Weekly Schedule Grid -->
+        <section class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-white">График на неделю</h3>
+            <span class="text-xs text-[#8e98bd]">Нажми, чтобы отметить</span>
+          </div>
+          <div class="space-y-2">
+            ${DAYS.map(d => {
+              const isToday = isCurrentWeek && d.idx === todayIdx;
+              const isMyKitchen = d.kitchen === person;
+              const isFreeFriday = d.kitchen === 'free';
+              const isMyChin = d.chinchilla === person;
+              const kitchenChecked = isFreeFriday ? week.fridayOwner === person : Boolean(week.kitchen[d.idx]);
+              const chinChecked = Boolean(week.chinchilla[d.idx]);
+
+              if (!isMyKitchen && !isFreeFriday && !isMyChin) return '';
+
+              return `
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl border ${isToday ? 'bg-white/[0.08] border-cyan-400/35 shadow-[0_0_16px_rgba(56,189,248,0.12)]' : 'bg-white/[0.03] border-white/[0.07]'}">
+                  <div class="w-12 shrink-0 text-center">
+                    <div class="text-xs font-extrabold ${isToday ? 'text-white' : 'text-[#8e98bd]'}">${d.short}</div>
+                    ${isToday ? '<div class="text-[9px] font-bold uppercase text-cyan-300 tracking-wide">сегодня</div>' : ''}
+                  </div>
+                  <div class="flex-1 flex flex-wrap gap-2 min-w-0">
+                    ${(isMyKitchen || isFreeFriday) ? `
+                      <button data-action="toggle-kitchen" data-day="${d.idx}" data-person="${person}"
+                        class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold transition-all check-pop ${
+                          kitchenChecked
+                            ? (isFreeFriday
+                                ? 'bg-gradient-to-r from-amber-400 to-orange-500 border-transparent text-[#120d02] shadow-[0_0_14px_rgba(251,191,36,0.45)]'
+                                : th.doneBtn)
+                            : (isFreeFriday
+                                ? 'bg-amber-500/12 border-amber-400/35 text-amber-200 hover:bg-amber-500/20'
+                                : 'bg-white/[0.05] border-white/15 text-[#dbe2ff] hover:border-white/30')
+                        }">
+                        <span>${isFreeFriday ? '✨' : '🍳'}</span>
+                        <span>${isFreeFriday ? `Кухня (+${state.settings.extraKitchenAmount} ₴)` : 'Кухня'}</span>
+                        ${kitchenChecked ? '<span>✓</span>' : ''}
+                      </button>
+                    ` : ''}
+                    ${isMyChin ? `
+                      <button data-action="toggle-chin" data-day="${d.idx}"
+                        class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold transition-all check-pop ${
+                          chinChecked
+                            ? 'bg-gradient-to-r from-emerald-400 to-teal-500 border-transparent text-[#03160f] shadow-[0_0_14px_rgba(52,211,153,0.45)]'
+                            : 'bg-white/[0.05] border-white/15 text-[#dbe2ff] hover:border-white/30'
+                        }">
+                        <span>🐭</span>
+                        <span>Шиншиллы</span>
+                        ${chinChecked ? '<span>✓</span>' : ''}
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Extra Bonus Chores (Single Clean Button) -->
+        <section class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold text-white">Дополнительные дела ⭐</h3>
+            <p class="text-xs text-[#8e98bd] mt-0.5">Доп. кухня: +${state.settings.extraKitchenAmount} ₴ · Доп. готовка и другое: решают родители</p>
+          </div>
+
+          <button data-action="open-extra" data-person="${person}"
+            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-[#120d02] text-sm font-extrabold shadow-[0_0_22px_rgba(251,191,36,0.32)] hover:brightness-110 check-pop flex items-center justify-center gap-2">
+            <span class="text-base leading-none">+</span>
+            <span>Добавить дополнительное дело</span>
+          </button>
+
+          ${(st.extras.length > 0 || st.fridayBonus > 0) ? `
+            <div class="space-y-2 pt-2 border-t border-white/[0.08]">
+              ${st.fridayBonus ? `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-500/12 border border-amber-400/30">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span>✨</span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-amber-100 truncate">Пятничная уборка на кухне</p>
+                      <p class="text-[11px] font-bold text-amber-300">Пт · +${state.settings.extraKitchenAmount} ₴</p>
+                    </div>
+                  </div>
+                  <button data-action="toggle-kitchen" data-day="4" data-person="${person}" class="text-xs text-[#8e98bd] hover:text-rose-300 px-2 py-1 font-semibold shrink-0">Убрать</button>
+                </div>
+              ` : ''}
+              ${st.extras.map(ex => {
+                const icon = ex.category === 'kitchen' ? '🍳' : (ex.category === 'cooking' ? '🍲' : '⭐');
+                const badge = ex.category === 'kitchen'
+                  ? `+${state.settings.extraKitchenAmount} ₴`
+                  : (typeof ex.reward === 'number' ? `+${ex.reward} ₴` : 'решают родители');
+                return `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-lg shrink-0">${icon}</span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-white truncate">${escapeHtml(ex.title)}</p>
+                        <p class="text-[11px] font-semibold ${typeof ex.reward === 'number' || ex.category === 'kitchen' ? 'text-emerald-300' : 'text-amber-300'}">${DAYS[ex.dayIdx]?.short || ''} · ${badge}</p>
+                      </div>
+                    </div>
+                    <button data-action="remove-extra" data-id="${ex.id}" class="text-xs text-[#8e98bd] hover:text-rose-300 px-2 py-1 font-semibold shrink-0">Удалить</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        </section>
+
+        ${renderWeekOverviewSection(week, 'Общий график семьи (только просмотр)')}
+      `;
+    }
+
+    function renderParentsView() {
+      const week = ensureWeek(state, currentWeekKey);
+      const k = getStats(week, 'kirill');
+      const s = getStats(week, 'sister');
+      const isCurrentWeek = currentWeekKey === formatWeekKey(getMonday(new Date()));
+      const todayIdx = getTodayIdx();
+
+      const feed = [];
+      DAYS.forEach(d => {
+        if (d.kitchen === 'free' && week.fridayOwner) {
+          feed.push({
+            icon: '✨', who: week.fridayOwner,
+            text: 'Уборка на кухне (бонусная пятница)',
+            day: d.short,
+            badge: `+${state.settings.extraKitchenAmount} ₴`,
+            badgeCls: 'bg-emerald-500/20 border-emerald-400/35 text-emerald-200',
+            isBonus: true,
+          });
+        } else if (d.kitchen !== 'free' && week.kitchen[d.idx]) {
+          feed.push({
+            icon: '🍳', who: d.kitchen,
+            text: 'Уборка на кухне',
+            day: d.short,
+            badge: '✓',
+            badgeCls: 'bg-white/[0.06] border-white/10 text-emerald-300',
+            isBonus: false,
+          });
+        }
+        if (d.chinchilla && week.chinchilla[d.idx]) {
+          feed.push({
+            icon: '🐭', who: d.chinchilla,
+            text: 'Уборка клетки у шиншилл',
+            day: d.short,
+            badge: '✓',
+            badgeCls: 'bg-white/[0.06] border-white/10 text-emerald-300',
+            isBonus: false,
+          });
+        }
+      });
+
+      ['kirill', 'sister'].forEach(p => {
+        if (week.cooking[p]) {
+          feed.push({
+            icon: '🍲', who: p,
+            text: `Готовка: ${week.cooking[p].dish}`,
+            day: DAYS[week.cooking[p].dayIdx]?.short || '',
+            badge: '✓ норма',
+            badgeCls: 'bg-white/[0.06] border-white/10 text-emerald-300',
+            isBonus: false,
+          });
+        }
+      });
+
+      week.extras.forEach(ex => {
+        const icon = ex.category === 'kitchen' ? '🍳' : (ex.category === 'cooking' ? '🍲' : '⭐');
+        const canEditReward = ex.category !== 'kitchen';
+        const decided = typeof ex.reward === 'number';
+        feed.push({
+          icon, who: ex.person,
+          text: ex.category === 'cooking' ? `Доп. готовка: ${ex.title}` : ex.title,
+          day: DAYS[ex.dayIdx]?.short || '',
+          badge: ex.category === 'kitchen'
+            ? `+${state.settings.extraKitchenAmount} ₴`
+            : (decided ? `+${ex.reward} ₴` : 'Назначить ₴'),
+          badgeCls: ex.category === 'kitchen' || decided
+            ? 'bg-emerald-500/20 border-emerald-400/35 text-emerald-200'
+            : 'bg-amber-500/20 border-amber-400/40 text-amber-200',
+          isBonus: true,
+          extraId: canEditReward ? ex.id : null,
+        });
+      });
+
+      const renderSummaryCard = (person, st) => {
+        const th = getPersonTheme(person);
+        return `
+          <div class="glass ${th.glow} rounded-3xl p-4 sm:p-5 space-y-3 bg-gradient-to-br ${th.heroGrad}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-10 h-10 rounded-2xl bg-white/[0.08] border border-white/10 flex items-center justify-center text-lg shrink-0">${th.emoji}</span>
+                <div class="min-w-0">
+                  <h3 class="font-extrabold text-base text-white truncate">${escapeHtml(getPersonName(person))}</h3>
+                  <p class="text-xs font-semibold ${th.accentText}">${st.mandatoryDone}/${st.mandatoryTotal} · ${st.pct}%</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-sm font-black">${st.totalMoney} ₴</span>
+              </div>
+            </div>
+
+            <div class="w-full h-2 bg-white/[0.09] rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r ${th.bar} rounded-full transition-all duration-500" style="width:${st.pct}%; box-shadow: 0 0 12px ${th.ringGlow};"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              <div class="rounded-xl bg-white/[0.05] border border-white/[0.07] p-2">
+                <div class="text-[10px] uppercase tracking-wide text-[#8e98bd] font-bold">Кухня</div>
+                <div class="text-sm font-black text-white mt-0.5">${st.kitchenDone}/${st.kitchenTotal}</div>
+              </div>
+              <div class="rounded-xl bg-white/[0.05] border border-white/[0.07] p-2">
+                <div class="text-[10px] uppercase tracking-wide text-[#8e98bd] font-bold">Шинш.</div>
+                <div class="text-sm font-black text-white mt-0.5">${st.chinDone}/${st.chinTotal}</div>
+              </div>
+              <div class="rounded-xl bg-white/[0.05] border border-white/[0.07] p-2">
+                <div class="text-[10px] uppercase tracking-wide text-[#8e98bd] font-bold">Готовка</div>
+                <div class="text-sm font-black text-white mt-0.5">${st.cookingDone}/${st.cookingTotal}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-[#9aa4c7] pt-1 border-t border-white/[0.08]">
+              <span>Норма: ${st.allMandatoryDone ? `${st.earnedBase} ₴ ✓` : `0 / ${st.baseAmount} ₴`}</span>
+              <span>Бонусы: +${st.fixedBonusMoney} ₴${st.pendingCount ? ` (${st.pendingCount} ждущих)` : ''}</span>
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          ${renderSummaryCard('kirill', k)}
+          ${renderSummaryCard('sister', s)}
+        </div>
+
+        ${renderWeekOverviewSection(week, 'Режим родителей · нажми «Назначить ₴» на доп. готовке или деле ниже')}
+
+        <section class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-white">Выполнено за неделю</h3>
+            <span class="text-xs font-bold text-[#8e98bd]">${feed.length} записей</span>
+          </div>
+          ${feed.length > 0 ? `
+            <div class="space-y-2">
+              ${feed.map(item => `
+                <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl border ${item.isBonus ? 'bg-amber-500/10 border-amber-400/25' : 'bg-white/[0.04] border-white/[0.08]'}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-white/[0.06] flex items-center justify-center text-lg shrink-0">${item.icon}</span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-white truncate">${escapeHtml(item.text)}</p>
+                      <p class="text-xs text-[#8e98bd]">${escapeHtml(getPersonName(item.who))} · ${item.day}</p>
+                    </div>
+                  </div>
+                  ${item.extraId
+                    ? `<button data-action="edit-reward" data-id="${item.extraId}" class="px-2.5 py-1 rounded-xl border text-xs font-extrabold shrink-0 check-pop ${item.badgeCls}">${item.badge}</button>`
+                    : `<span class="px-2 py-0.5 rounded-lg border text-xs font-bold shrink-0 ${item.badgeCls}">${item.badge}</span>`
+                  }
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <p class="text-sm text-[#697399] py-3 text-center">На этой неделе пока никто ничего не отметил.</p>
+          `}
+        </section>
+      `;
+    }
+
+    function renderHeader() {
+      const avatar = document.getElementById('headerAvatar');
+      const title = document.getElementById('headerTitle');
+      if (activeRole === 'parents') {
+        avatar.className = 'w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0 bg-emerald-500/20 border border-emerald-400/40 shadow-[0_0_18px_rgba(52,211,153,0.3)]';
+        avatar.textContent = '👨‍👩‍👧‍👦';
+        title.textContent = 'Родители';
+      } else {
+        const th = getPersonTheme(activeRole);
+        avatar.className = `w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0 ${th.avatarCls}`;
+        avatar.textContent = th.emoji;
+        title.textContent = getPersonName(activeRole);
+      }
+      document.getElementById('weekLabel').textContent = formatWeekRange(currentWeekKey);
+    }
+
+    function render() {
+      document.getElementById('pickerKirillName').textContent = state.settings.kirillName;
+      document.getElementById('pickerSisterName').textContent = state.settings.sisterName;
+
+      const picker = document.getElementById('rolePickerScreen');
+      const shell = document.getElementById('appShell');
+
+      if (!activeRole) {
+        picker.classList.remove('hidden');
+        shell.classList.add('hidden');
+        return;
+      }
+
+      picker.classList.add('hidden');
+      shell.classList.remove('hidden');
+
+      renderHeader();
+      const main = document.getElementById('appMain');
+      main.innerHTML = activeRole === 'parents' ? renderParentsView() : renderChildView(activeRole);
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      const main = document.getElementById('appMain');
+      main.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.action;
+          if (action === 'toggle-kitchen') {
+            toggleKitchen(Number(btn.dataset.day), btn.dataset.person);
+          } else if (action === 'toggle-chin') {
+            toggleChinchilla(Number(btn.dataset.day));
+          } else if (action === 'open-cooking') {
+            openCookingModal(btn.dataset.person);
+          } else if (action === 'clear-cooking') {
+            const w = ensureWeek(state, currentWeekKey);
+            w.cooking[btn.dataset.person] = null;
+            saveState();
+            showToast('Отметка готовки снята');
+            render();
+          } else if (action === 'open-extra') {
+            openExtraModal(btn.dataset.person);
+          } else if (action === 'remove-extra') {
+            removeExtra(btn.dataset.id);
+          } else if (action === 'edit-reward') {
+            openBonusRewardModal(btn.dataset.id);
+          }
+        });
+      });
+    }
+
+    // First-time role picker buttons
+    document.querySelectorAll('[data-pick-role]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeRole = btn.dataset.pickRole;
+        saveRole(activeRole);
+        render();
+      });
+    });
+
+    // Week navigation
+    document.getElementById('prevWeekBtn').addEventListener('click', () => {
+      currentWeekKey = formatWeekKey(addDays(parseWeekKey(currentWeekKey), -7));
+      render();
+    });
+    document.getElementById('nextWeekBtn').addEventListener('click', () => {
+      currentWeekKey = formatWeekKey(addDays(parseWeekKey(currentWeekKey), 7));
+      render();
+    });
+
+    // Populate day selects
+    const dayOpts = DAYS.map(d => `<option value="${d.idx}">${d.full}</option>`).join('');
+    document.getElementById('cookingDaySelect').innerHTML = dayOpts;
+    document.getElementById('extraDaySelect').innerHTML = dayOpts;
+
+    // Mandatory Cooking Modal
+    const cookingModal = document.getElementById('cookingModal');
+    let cookingPerson = 'kirill';
+
+    function openCookingModal(person) {
+      cookingPerson = person;
+      const w = ensureWeek(state, currentWeekKey);
+      const cur = w.cooking[person];
+      document.getElementById('cookingDishInput').value = cur ? cur.dish : '';
+      document.getElementById('cookingDaySelect').value = String(cur ? cur.dayIdx : getTodayIdx());
+      cookingModal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('cookingDishInput').focus(), 80);
+    }
+
+    document.getElementById('closeCookingBtn').addEventListener('click', () => cookingModal.classList.add('hidden'));
+    cookingModal.addEventListener('click', (e) => { if (e.target === cookingModal) cookingModal.classList.add('hidden'); });
+    document.getElementById('submitCookingBtn').addEventListener('click', () => {
+      const dish = document.getElementById('cookingDishInput').value.trim();
+      if (!dish) {
+        showToast('Напиши, что именно приготовил(а)');
+        return;
+      }
+      const w = ensureWeek(state, currentWeekKey);
+      w.cooking[cookingPerson] = {
+        dayIdx: Number(document.getElementById('cookingDaySelect').value),
+        dish,
+      };
+      saveState();
+      cookingModal.classList.add('hidden');
+      showToast('Готовка отмечена ✓');
+      render();
+    });
+    document.getElementById('cookingDishInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('submitCookingBtn').click();
+    });
+
+    // Add Extra Chore Modal
+    const extraModal = document.getElementById('extraModal');
+    const extraTypeSelect = document.getElementById('extraTypeSelect');
+    const extraTitleInput = document.getElementById('extraTitleInput');
+    const extraTitleLabel = document.getElementById('extraTitleLabel');
+    let extraPerson = 'kirill';
+
+    function syncExtraLabels() {
+      const t = extraTypeSelect.value;
+      if (t === 'cooking') {
+        extraTitleLabel.textContent = 'Что именно приготовил(а)? (обязательно)';
+        extraTitleInput.placeholder = 'Например: сырники, паста, оладьи';
+      } else if (t === 'kitchen') {
+        extraTitleLabel.textContent = 'Комментарий (необязательно)';
+        extraTitleInput.placeholder = 'Например: помыл(а) плиту и посуду';
+      } else {
+        extraTitleLabel.textContent = 'Что именно сделал(а)? (обязательно)';
+        extraTitleInput.placeholder = 'Например: пропылесосил(а) зал';
+      }
+    }
+
+    extraTypeSelect.addEventListener('change', syncExtraLabels);
+
+    function openExtraModal(person) {
+      extraPerson = person;
+      extraTypeSelect.value = 'kitchen';
+      extraTitleInput.value = '';
+      document.getElementById('extraDaySelect').value = String(getTodayIdx());
+      syncExtraLabels();
+      extraModal.classList.remove('hidden');
+      setTimeout(() => extraTitleInput.focus(), 80);
+    }
+
+    document.getElementById('closeExtraBtn').addEventListener('click', () => extraModal.classList.add('hidden'));
+    extraModal.addEventListener('click', (e) => { if (e.target === extraModal) extraModal.classList.add('hidden'); });
+    document.getElementById('submitExtraBtn').addEventListener('click', () => {
+      const cat = extraTypeSelect.value;
+      let title = extraTitleInput.value.trim();
+      if ((cat === 'cooking' || cat === 'other') && !title) {
+        showToast(cat === 'cooking' ? 'Напиши, что именно приготовил(а)' : 'Напиши, что именно сделал(а)');
+        return;
+      }
+      if (cat === 'kitchen' && !title) {
+        title = 'Дополнительная уборка на кухне';
+      }
+      const w = ensureWeek(state, currentWeekKey);
+      w.extras.unshift({
+        id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        person: extraPerson,
+        category: cat,
+        title,
+        dayIdx: Number(document.getElementById('extraDaySelect').value),
+        reward: null,
+        ts: Date.now(),
+      });
+      saveState();
+      extraModal.classList.add('hidden');
+      showToast(cat === 'kitchen' ? `Добавлено: +${state.settings.extraKitchenAmount} ₴ ⭐` : 'Добавлено · бонус решат родители ⭐');
+      render();
+    });
+    extraTitleInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('submitExtraBtn').click();
+    });
+
+    // Parent Bonus Reward Modal
+    const bonusRewardModal = document.getElementById('bonusRewardModal');
+    let editingExtraId = null;
+
+    function openBonusRewardModal(extraId) {
+      const w = ensureWeek(state, currentWeekKey);
+      const ex = w.extras.find(e => e.id === extraId);
+      if (!ex) return;
+      editingExtraId = extraId;
+      document.getElementById('bonusRewardDesc').textContent = `${getPersonName(ex.person)} — ${ex.category === 'cooking' ? 'Доп. готовка: ' : ''}${ex.title}`;
+      document.getElementById('bonusRewardInput').value = typeof ex.reward === 'number' ? ex.reward : '';
+      bonusRewardModal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('bonusRewardInput').focus(), 80);
+    }
+
+    bonusRewardModal.querySelectorAll('[data-quick-uah]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('bonusRewardInput').value = btn.dataset.quickUah;
+      });
+    });
+    document.getElementById('closeBonusRewardBtn').addEventListener('click', () => bonusRewardModal.classList.add('hidden'));
+    bonusRewardModal.addEventListener('click', (e) => { if (e.target === bonusRewardModal) bonusRewardModal.classList.add('hidden'); });
+    document.getElementById('saveBonusRewardBtn').addEventListener('click', () => {
+      const val = document.getElementById('bonusRewardInput').value.trim();
+      const num = Math.max(0, Number(val) || 0);
+      const w = ensureWeek(state, currentWeekKey);
+      const ex = w.extras.find(e => e.id === editingExtraId);
+      if (ex) {
+        ex.reward = num;
+        saveState();
+        showToast(`Бонус назначен: +${num} ₴`);
+      }
+      bonusRewardModal.classList.add('hidden');
+      render();
+    });
+
+    // Settings Modal
+    const settingsModal = document.getElementById('settingsModal');
+
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      document.getElementById('inputKirillName').value = state.settings.kirillName;
+      document.getElementById('inputSisterName').value = state.settings.sisterName;
+      document.getElementById('inputBaseAmount').value = state.settings.baseAmount;
+      document.getElementById('inputExtraKitchenAmount').value = state.settings.extraKitchenAmount;
+      settingsModal.classList.remove('hidden');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+    settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
+
+    document.getElementById('switchProfileBtn').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      activeRole = null;
+      saveRole(null);
+      render();
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const kn = document.getElementById('inputKirillName').value.trim();
+      const sn = document.getElementById('inputSisterName').value.trim();
+      if (kn) state.settings.kirillName = kn;
+      if (sn) state.settings.sisterName = sn;
+      state.settings.baseAmount = Math.max(0, Number(document.getElementById('inputBaseAmount').value) || 0);
+      state.settings.extraKitchenAmount = Math.max(0, Number(document.getElementById('inputExtraKitchenAmount').value) || 0);
+      saveState();
+      settingsModal.classList.add('hidden');
+      showToast('Настройки сохранены ✓');
+      render();
+    });
+
+    // Export / Import JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `family-chores-${currentWeekKey}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Копия скачана');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.settings && parsed.weeks) {
+            state = parsed;
+            saveState();
+            settingsModal.classList.add('hidden');
+            showToast('Данные загружены ✓');
+            render();
+          } else {
+            showToast('Неверный формат файла');
+          }
+        } catch (err) {
+          showToast('Не удалось прочитать файл');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Reset Week Modal
+    const confirmResetModal = document.getElementById('confirmResetModal');
+    document.getElementById('resetWeekBtn').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      confirmResetModal.classList.remove('hidden');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => confirmResetModal.classList.add('hidden'));
+    confirmResetModal.addEventListener('click', (e) => { if (e.target === confirmResetModal) confirmResetModal.classList.add('hidden'); });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      delete state.weeks[currentWeekKey];
+      saveState();
+      confirmResetModal.classList.add('hidden');
+      showToast('Неделя очищена');
+      render();
+    });
+
+    render();
+  </script>
+
+  <!-- ======== НАСТРОЙКА FIREBASE (ОНЛАЙН-СИНХРОНИЗАЦИЯ) ======== -->
+  <script type="module">
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDZ80HUNpdZY5XYNX6J_SZNj7RZTbcsE6U",
+      authDomain: "family-chores-9156a.firebaseapp.com",
+      projectId: "family-chores-9156a",
+      storageBucket: "family-chores-9156a.firebasestorage.app",
+      messagingSenderId: "150110280802",
+      appId: "1:150110280802:web:8d62de22d3ca8b5ba9453b"
+    };
+
+    const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE_");
+
+    if (!isConfigured) {
+      if (window.__setSyncDot) {
+        window.__setSyncDot('pending', 'Локальный режим — вставь FIREBASE_CONFIG в index.html');
+      }
+    } else {
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js").then(async ({ initializeApp }) => {
+        const { getFirestore, doc, setDoc, onSnapshot } = await import(
+          "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"
+        );
+        try {
+          const app = initializeApp(FIREBASE_CONFIG);
+          const db = getFirestore(app);
+          const stateRef = doc(db, "family", "main");
+          onSnapshot(stateRef, (snap) => {
+            if (window.__setSyncDot) window.__setSyncDot('online', 'Онлайн · синхронизировано');
+            if (snap.exists() && !snap.metadata.hasPendingWrites) {
+              const data = snap.data();
+              if (data && data.state && window.__applyCloudState) {
+                window.__applyCloudState(data.state);
+              }
+            }
+          }, (err) => {
+            console.error('Firestore listen error:', err);
+            if (window.__setSyncDot) window.__setSyncDot('offline', 'Нет связи с Firebase');
+          });
+
+          window.__cloudSave = async (stateObj) => {
+            try {
+              if (window.__setSyncDot) window.__setSyncDot('saving', 'Сохраняю...');
+              await setDoc(stateRef, {
+                state: JSON.parse(JSON.stringify(stateObj)),
+                updatedAt: Date.now()
+              });
+              if (window.__setSyncDot) window.__setSyncDot('online', 'Онлайн · синхронизировано');
+            } catch (err) {
+              console.error('Firestore save error:', err);
+              if (window.__setSyncDot) window.__setSyncDot('offline', 'Ошибка сохранения в Firebase');
+            }
+          };
+        } catch (err) {
+          console.error('Firebase init error:', err);
+          if (window.__setSyncDot) window.__setSyncDot('offline', 'Ошибка инициализации Firebase');
+        }
+      }).catch((err) => {
+        console.error('Firebase load error:', err);
+        if (window.__setSyncDot) window.__setSyncDot('offline', 'Не удалось загрузить Firebase');
+      });
+    }
+  </script>
+</body>
+</html>
