@@ -326,7 +326,15 @@
       </div>
 
       <div class="space-y-2 pt-2 border-t border-white/[0.08]">
-        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#8e98bd]">Данные</h3>
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#8e98bd]">Удобные действия</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="copyAppLinkBtn" class="py-2.5 px-3 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-sky-200 text-xs font-semibold hover:bg-cyan-500/25 transition">📋 Ссылка</button>
+          <button id="forceReloadBtn" class="py-2.5 px-3 rounded-xl bg-white/[0.07] border border-white/10 text-white text-xs font-semibold hover:bg-white/[0.12] transition">🔄 Обновить</button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-white/[0.08]">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#8e98bd]">Данные и резервная копия</h3>
         <div class="grid grid-cols-2 gap-2">
           <button id="exportJsonBtn" class="py-2.5 px-3 rounded-xl bg-white/[0.07] border border-white/10 text-white text-xs font-semibold hover:bg-white/[0.12] transition">Скачать JSON</button>
           <label class="py-2.5 px-3 rounded-xl bg-white/[0.07] border border-white/10 text-white text-xs font-semibold hover:bg-white/[0.12] transition text-center cursor-pointer">
@@ -338,6 +346,7 @@
       </div>
 
       <button id="saveSettingsBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-fuchsia-500 text-white text-sm font-bold shadow-[0_0_24px_rgba(99,102,241,0.4)] hover:brightness-110 check-pop">Сохранить</button>
+      <p class="text-center text-[10px] text-[#697399] -mt-2">Версия 1.2 · онлайн-режим</p>
     </div>
   </div>
 
@@ -580,6 +589,7 @@
       const myExtras = weekData.extras.filter(e => e.person === person);
 
       let extraKitchenCount = fridayBonus;
+      let extraCookingCount = 0;
       let fixedBonusMoney = fridayBonus * extraKitchenRate;
       let pendingCount = 0;
 
@@ -588,6 +598,7 @@
           extraKitchenCount += 1;
           fixedBonusMoney += extraKitchenRate;
         } else {
+          if (ex.category === 'cooking') extraCookingCount += 1;
           if (typeof ex.reward === 'number' && !Number.isNaN(ex.reward)) {
             fixedBonusMoney += ex.reward;
           } else {
@@ -608,6 +619,7 @@
         fridayBonus,
         extras: myExtras,
         extraKitchenCount,
+        extraCookingCount,
         bonusCount: fridayBonus + myExtras.length,
         earnedBase,
         baseAmount,
@@ -690,6 +702,13 @@
           <span class="absolute text-base font-black tracking-tight text-white">${pct}%</span>
         </div>
       `;
+    }
+
+    function formatCount(done, bonus, total, amberClass) {
+      if (bonus > 0) {
+        return `${done}<span class="${amberClass || 'text-amber-300'}">+${bonus}</span>/${total}`;
+      }
+      return `${done}/${total}`;
     }
 
     function renderWeekOverviewSection(week, subtitleText) {
@@ -849,9 +868,9 @@
               <p class="text-[11px] font-bold uppercase tracking-widest ${th.accentText}">Недельный прогресс</p>
               <h2 class="text-xl sm:text-2xl font-black mt-0.5 tracking-tight text-white">${escapeHtml(name)}: ${st.mandatoryDone} / ${st.mandatoryTotal}</h2>
               <div class="flex flex-wrap gap-1.5 mt-2.5">
-                <span class="px-2 py-0.5 rounded-lg bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-[#dbe2ff]">Кухня ${st.kitchenDone}/${st.kitchenTotal}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-[#dbe2ff]">Кухня ${formatCount(st.kitchenDone, st.extraKitchenCount, st.kitchenTotal)}</span>
                 <span class="px-2 py-0.5 rounded-lg bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-[#dbe2ff]">Шиншиллы ${st.chinDone}/${st.chinTotal}</span>
-                <span class="px-2 py-0.5 rounded-lg bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-[#dbe2ff]">Готовка ${st.cookingDone}/${st.cookingTotal}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-[#dbe2ff]">Готовка ${formatCount(st.cookingDone, st.extraCookingCount, st.cookingTotal)}</span>
               </div>
             </div>
             ${renderProgressRing(st.pct, th.ringStroke, th.ringGlow)}
@@ -883,7 +902,7 @@
               <h3 class="text-base font-extrabold text-white">Готовка · 1 раз в неделю</h3>
               <p class="text-xs text-[#8e98bd]">Обязательно напиши, что именно приготовил(а)</p>
             </div>
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${st.cookingDone ? 'bg-emerald-500/20 border border-emerald-400/35 text-emerald-300' : 'bg-white/[0.07] border border-white/10 text-[#8e98bd]'}">${st.cookingDone}/1</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${st.cookingDone ? 'bg-emerald-500/20 border border-emerald-400/35 text-emerald-300' : 'bg-white/[0.07] border border-white/10 text-[#8e98bd]'}">${formatCount(st.cookingDone, st.extraCookingCount, 1)}</span>
           </div>
           <div class="flex items-stretch gap-2">
             <button data-action="open-cooking" data-person="${person}"
@@ -1118,7 +1137,7 @@
             <div class="grid grid-cols-3 gap-1.5 text-center">
               <div class="rounded-xl bg-white/[0.05] border border-white/[0.07] p-2">
                 <div class="text-[10px] uppercase tracking-wide text-[#8e98bd] font-bold">Кухня</div>
-                <div class="text-sm font-black text-white mt-0.5">${st.kitchenDone}/${st.kitchenTotal}</div>
+                <div class="text-sm font-black text-white mt-0.5">${formatCount(st.kitchenDone, st.extraKitchenCount, st.kitchenTotal)}</div>
               </div>
               <div class="rounded-xl bg-white/[0.05] border border-white/[0.07] p-2">
                 <div class="text-[10px] uppercase tracking-wide text-[#8e98bd] font-bold">Шинш.</div>
@@ -1126,7 +1145,7 @@
               </div>
               <div class="rounded-xl bg-white/[0.05] border border-white/[0.07] p-2">
                 <div class="text-[10px] uppercase tracking-wide text-[#8e98bd] font-bold">Готовка</div>
-                <div class="text-sm font-black text-white mt-0.5">${st.cookingDone}/${st.cookingTotal}</div>
+                <div class="text-sm font-black text-white mt-0.5">${formatCount(st.cookingDone, st.extraCookingCount, st.cookingTotal)}</div>
               </div>
             </div>
 
@@ -1158,7 +1177,7 @@
                   <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-9 h-9 rounded-xl bg-white/[0.06] flex items-center justify-center text-lg shrink-0">${item.icon}</span>
                     <div class="min-w-0">
-                      <p class="text-sm font-bold text-white truncate">${escapeHtml(item.text)}</p>
+                      <p class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(item.text)}</p>
                       <p class="text-xs text-[#8e98bd]">${escapeHtml(getPersonName(item.who))} · ${item.day}</p>
                     </div>
                   </div>
@@ -1190,6 +1209,10 @@
         title.textContent = getPersonName(activeRole);
       }
       document.getElementById('weekLabel').textContent = formatWeekRange(currentWeekKey);
+      const settingsBtn = document.getElementById('settingsBtn');
+      if (settingsBtn) {
+        settingsBtn.classList.toggle('hidden', activeRole !== 'kirill');
+      }
     }
 
     function render() {
@@ -1433,6 +1456,24 @@
       settingsModal.classList.add('hidden');
       showToast('Настройки сохранены ✓');
       render();
+    });
+
+    // Copy Link & Force Reload
+    document.getElementById('copyAppLinkBtn').addEventListener('click', () => {
+      const link = 'https://zimos-gif.github.io/family-app/';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => showToast('Ссылка скопирована ✓')).catch(() => showToast(link));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = link;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Ссылка скопирована ✓'); } catch (e) { showToast(link); }
+        ta.remove();
+      }
+    });
+    document.getElementById('forceReloadBtn').addEventListener('click', () => {
+      window.location.reload();
     });
 
     // Export / Import JSON
