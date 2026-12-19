@@ -357,6 +357,58 @@
       background: var(--select-bg);
       color: var(--ink);
     }
+
+    /* Comfortable touch-friendly bonus slider (0..100 ₴, step 5) */
+    input[type="range"].bonus-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--slider-pct, 50%),
+        var(--row-bg-2) var(--slider-pct, 50%),
+        var(--row-bg-2) 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].bonus-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1ede7 100%);
+      border: 3px solid var(--accent);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35), 0 0 12px var(--accent-glow);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].bonus-slider::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+      cursor: grabbing;
+    }
+    input[type="range"].bonus-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1ede7 100%);
+      border: 3px solid var(--accent);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35), 0 0 12px var(--accent-glow);
+      cursor: grab;
+    }
+    html.light input[type="range"].bonus-slider {
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--slider-pct, 50%),
+        rgba(58, 39, 28, 0.15) var(--slider-pct, 50%),
+        rgba(58, 39, 28, 0.15) 100%
+      );
+    }
   </style>
 </head>
 <body class="min-h-screen pb-24">
@@ -613,15 +665,19 @@
         </button>
       </div>
       <p id="bonusRewardDesc" class="text-sm text-[#c7cbd4]"></p>
-      <label class="block">
-        <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Сумма бонуса, ₴</span>
-        <input id="bonusRewardInput" type="number" min="0" step="10" placeholder="Например: 50" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-base font-bold text-white focus:outline-none focus:border-[#ff6b1a]" />
-      </label>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" data-quick-uah="30" class="px-3.5 py-1.5 rounded-full btn-ghost text-xs font-semibold">30 ₴</button>
-        <button type="button" data-quick-uah="50" class="px-3.5 py-1.5 rounded-full btn-ghost text-xs font-semibold">50 ₴</button>
-        <button type="button" data-quick-uah="70" class="px-3.5 py-1.5 rounded-full btn-ghost text-xs font-semibold">70 ₴</button>
-        <button type="button" data-quick-uah="100" class="px-3.5 py-1.5 rounded-full btn-ghost text-xs font-semibold">100 ₴</button>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Сумма бонуса</span>
+          <span id="bonusRewardDisplay" class="font-serif-display text-2xl font-bold text-gold">50 ₴</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="bonusMinusBtn" class="w-9 h-9 rounded-full btn-ghost text-sm font-bold shrink-0 check-pop">−5</button>
+          <input id="bonusRewardInput" type="range" min="0" max="100" step="5" value="50" class="bonus-slider" style="--slider-pct: 50%" />
+          <button type="button" id="bonusPlusBtn" class="w-9 h-9 rounded-full btn-ghost text-sm font-bold shrink-0 check-pop">+5</button>
+        </div>
+        <div class="flex justify-between text-[10px] text-[#6d727d] font-semibold px-11">
+          <span>0</span><span>25</span><span>50</span><span>75</span><span>100 ₴</span>
+        </div>
       </div>
       <button id="saveBonusRewardBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Сохранить сумму</button>
     </div>
@@ -722,6 +778,7 @@
           <button id="copyAppLinkBtn" class="py-2.5 px-3 rounded-xl icon-box text-xs font-semibold hover:brightness-110 transition">Скопировать ссылку</button>
           <button id="forceReloadBtn" class="py-2.5 px-3 rounded-xl btn-ghost text-xs font-semibold">Обновить экран</button>
         </div>
+        <button id="enableNotifBtn" class="w-full py-2.5 px-3 rounded-xl btn-ghost text-xs font-semibold flex items-center justify-center gap-2">Уведомления о заданиях</button>
       </div>
 
       <div class="space-y-2.5 pt-3 border-t border-white/[0.07]">
@@ -737,7 +794,84 @@
       </div>
 
       <button id="saveSettingsBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Сохранить</button>
-      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 3.1 · Предметы и радуга</p>
+      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 4.2 · Статус выплат</p>
+    </div>
+  </div>
+
+  <!-- Send Parent Task Modal -->
+  <div id="parentTaskModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div class="card w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif-display text-xl font-semibold text-white">Новое задание</h2>
+        <button id="closeParentTaskBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center check-pop">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3.5">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Кому</span>
+          <div id="ptTargetPicker" class="grid grid-cols-3 gap-2 mt-1.5">
+            <button type="button" data-pt-target="kirill" class="day-pill py-2 rounded-xl text-xs font-semibold active">Кирилл</button>
+            <button type="button" data-pt-target="sister" class="day-pill py-2 rounded-xl text-xs font-semibold">Настя</button>
+            <button type="button" data-pt-target="both" class="day-pill py-2 rounded-xl text-xs font-semibold">Обоим</button>
+          </div>
+        </div>
+        <label class="block">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Что нужно сделать (обязательно)</span>
+          <input id="ptTitleInput" type="text" maxlength="90" placeholder="Например: пропылесосить в зале" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-white placeholder-[#555963] focus:outline-none focus:border-accent-soft" />
+        </label>
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">День недели</span>
+          <div id="ptDayPicker" class="grid grid-cols-7 gap-1.5 mt-1.5"></div>
+        </div>
+        <div class="space-y-2">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Оплата</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="ptBonusYesBtn" class="day-pill active py-2 rounded-xl text-xs font-semibold">С бонусом ₴</button>
+            <button type="button" id="ptBonusNoBtn" class="day-pill py-2 rounded-xl text-xs font-semibold">Без бонуса</button>
+          </div>
+          <div id="ptBonusAmountWrap" class="space-y-2.5 pt-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Размер бонуса</span>
+              <span id="ptBonusDisplay" class="font-serif-display text-2xl font-bold text-gold">50 ₴</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button type="button" id="ptBonusMinusBtn" class="w-9 h-9 rounded-full btn-ghost text-sm font-bold shrink-0 check-pop">−5</button>
+              <input id="ptBonusInput" type="range" min="0" max="100" step="5" value="50" class="bonus-slider" style="--slider-pct: 50%" />
+              <button type="button" id="ptBonusPlusBtn" class="w-9 h-9 rounded-full btn-ghost text-sm font-bold shrink-0 check-pop">+5</button>
+            </div>
+            <div class="flex justify-between text-[10px] text-[#6d727d] font-semibold px-11">
+              <span>0</span><span>25</span><span>50</span><span>75</span><span>100 ₴</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button id="submitParentTaskBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Отправить задание</button>
+    </div>
+  </div>
+
+  <!-- Record Payment Modal (Parents) -->
+  <div id="paymentModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div class="card w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-serif-display text-xl font-semibold text-white">Отметить выплату</h2>
+          <p id="paymentModalSubtitle" class="text-[11px] text-[#8c9099] mt-0.5"></p>
+        </div>
+        <button id="closePaymentBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center check-pop">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="paymentModalInfo" class="text-xs text-[#8c9099]"></p>
+      <label class="block">
+        <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Сколько всего скинули за эту неделю, ₴</span>
+        <input id="paymentAmountInput" type="number" min="0" step="10" placeholder="0" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-base font-bold text-white focus:outline-none focus:border-accent-soft" />
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="payQuickAllBtn" class="px-3.5 py-1.5 rounded-full btn-done text-xs font-bold">Скинули всё</button>
+        <button type="button" id="payQuickZeroBtn" class="px-3.5 py-1.5 rounded-full btn-ghost text-xs font-semibold">Сбросить (0 ₴)</button>
+      </div>
+      <button id="savePaymentBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Сохранить выплату</button>
     </div>
   </div>
 
@@ -920,6 +1054,8 @@
       const w = st.weeks[weekKey];
       if (!Array.isArray(w.extras)) w.extras = [];
       if (!Array.isArray(w.grades)) w.grades = [];
+      if (!Array.isArray(w.parentTasks)) w.parentTasks = [];
+      if (!w.payments || typeof w.payments !== 'object') w.payments = { kirill: 0, sister: 0 };
       ['kirill', 'sister'].forEach(p => {
         if (typeof w.cooking[p] === 'number') {
           w.cooking[p] = { dayIdx: w.cooking[p], dish: 'Домашнее блюдо' };
@@ -961,10 +1097,53 @@
       }
     }
 
+    const SEEN_TASKS_KEY = 'family_chores_seen_pt_v1';
+    function loadSeenTaskIds() {
+      try {
+        const raw = localStorage.getItem(SEEN_TASKS_KEY);
+        if (raw) return new Set(JSON.parse(raw));
+      } catch (e) {}
+      return new Set();
+    }
+    function saveSeenTaskIds(setObj) {
+      try { localStorage.setItem(SEEN_TASKS_KEY, JSON.stringify([...setObj].slice(-120))); } catch (e) {}
+    }
+    function notifyNewParentTask(task) {
+      const rewardTxt = task.hasBonus ? ` (+${task.reward} ₴)` : ' (без бонуса)';
+      const bodyTxt = `${task.title}${rewardTxt}`;
+      showToast(`Новое задание: ${bodyTxt}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Новое задание от родителей', {
+            body: `${bodyTxt} · ${DAYS[task.dayIdx]?.short || ''}`,
+            icon: 'icon-192.png',
+            badge: 'icon-192.png',
+            tag: task.id
+          });
+        } catch (e) {}
+      }
+    }
+
+    let firstCloudLoadDone = false;
     window.__applyCloudState = function(remoteState) {
       if (remoteState && remoteState.settings && remoteState.weeks) {
+        const prevIds = new Set();
+        Object.values(state.weeks || {}).forEach(w => {
+          (w.parentTasks || []).forEach(t => prevIds.add(t.id));
+        });
         state = remoteState;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (firstCloudLoadDone && (activeRole === 'kirill' || activeRole === 'sister')) {
+          const seen = loadSeenTaskIds();
+          Object.values(state.weeks || {}).forEach(w => {
+            (w.parentTasks || []).forEach(t => {
+              if (t.person === activeRole && !t.done && !prevIds.has(t.id) && !seen.has(t.id)) {
+                notifyNewParentTask(t);
+              }
+            });
+          });
+        }
+        firstCloudLoadDone = true;
         render();
       }
     };
@@ -1057,6 +1236,19 @@
         }
       });
 
+      const myParentTasks = (weekData.parentTasks || []).filter(t => t.person === person);
+      let parentBonusMoney = 0;
+      let parentTasksDoneCount = 0;
+      myParentTasks.forEach(t => {
+        if (t.done) {
+          parentTasksDoneCount += 1;
+          if (t.hasBonus && typeof t.reward === 'number') {
+            parentBonusMoney += t.reward;
+          }
+        }
+      });
+      fixedBonusMoney += parentBonusMoney;
+
       const myGrades = (weekData.grades || []).filter(g => g.person === person);
       const gradesMoney = myGrades.reduce((sum, g) => sum + (Number(g.reward) || 0), 0);
 
@@ -1074,7 +1266,10 @@
         extras: myExtras,
         extraKitchenCount,
         extraCookingCount,
-        bonusCount: fridayBonus + myExtras.length,
+        parentTasks: myParentTasks,
+        parentTasksDoneCount,
+        parentBonusMoney,
+        bonusCount: fridayBonus + myExtras.length + parentTasksDoneCount,
         earnedBase,
         baseAmount,
         fixedBonusMoney,
@@ -1132,6 +1327,95 @@
       week.grades = (week.grades || []).filter(g => g.id !== id);
       saveState();
       showToast('Оценка удалена');
+      render();
+    }
+
+    function toggleParentTask(id) {
+      const week = ensureWeek(state, currentWeekKey);
+      const t = (week.parentTasks || []).find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      t.doneAt = t.done ? Date.now() : null;
+      saveState();
+      if (t.done) {
+        showToast(t.hasBonus ? `Задание выполнено: +${t.reward} ₴ ✓` : 'Задание выполнено ✓');
+      } else {
+        showToast('Отметка снята');
+      }
+      render();
+    }
+
+    function removeParentTask(id) {
+      const week = ensureWeek(state, currentWeekKey);
+      week.parentTasks = (week.parentTasks || []).filter(x => x.id !== id);
+      saveState();
+      showToast('Задание удалено');
+      render();
+    }
+
+    function acknowledgeParentTask(id) {
+      const seen = loadSeenTaskIds();
+      seen.add(id);
+      saveSeenTaskIds(seen);
+      render();
+    }
+
+    function shareTaskText(task) {
+      const who = getPersonName(task.person);
+      const dayTxt = DAYS[task.dayIdx]?.full || '';
+      const bonusTxt = task.hasBonus ? `Бонус: +${task.reward} ₴` : 'Без бонуса';
+      const text = `Задание для ${who} (${dayTxt}): ${task.title}. ${bonusTxt}. Открой график: https://zimos-gif.github.io/family-app/`;
+      if (navigator.share) {
+        navigator.share({ title: 'Новое задание', text }).catch(() => {});
+      } else {
+        window.open(`https://t.me/share/url?url=${encodeURIComponent('https://zimos-gif.github.io/family-app/')}&text=${encodeURIComponent(text)}`, '_blank');
+      }
+    }
+
+    // Settlement rules:
+    // - Sunday (dayIdx === 6) is payout day for the current week.
+    // - Mon–Sat of the current week: NOT overdue yet (show "Накоплено").
+    // - Past weeks (< currentMondayKey): always due if unpaid.
+    // - Unpaid balances from earlier weeks carry forward and accumulate!
+    function isSettlementDue(weekKey) {
+      const currentMonKey = formatWeekKey(getMonday(new Date()));
+      if (weekKey < currentMonKey) return true;
+      if (weekKey > currentMonKey) return false;
+      return getTodayIdx() === 6; // Sunday
+    }
+
+    function getWeekPaid(weekKey, person) {
+      const w = state.weeks[weekKey];
+      if (!w || !w.payments) return 0;
+      return Math.max(0, Number(w.payments[person]) || 0);
+    }
+
+    function getCarryOverDebt(person, beforeWeekKey) {
+      let debt = 0;
+      Object.keys(state.weeks || {}).forEach(wk => {
+        if (wk < beforeWeekKey) {
+          const w = ensureWeek(state, wk);
+          const earned = getStats(w, person).totalMoney;
+          const paid = getWeekPaid(wk, person);
+          const unpaid = Math.max(0, earned - paid);
+          debt += unpaid;
+        }
+      });
+      return debt;
+    }
+
+    function markAllPaid(person) {
+      // Mark current week AND all earlier unpaid weeks as paid
+      Object.keys(state.weeks || {}).forEach(wk => {
+        if (wk <= currentWeekKey) {
+          const w = ensureWeek(state, wk);
+          const earned = getStats(w, person).totalMoney;
+          if (!w.payments) w.payments = { kirill: 0, sister: 0 };
+          w.payments[person] = earned;
+        }
+      });
+      saveState();
+      showToast(`Отмечено: ${getPersonName(person)} — всё оплачено ✓`);
       render();
     }
 
@@ -1279,6 +1563,14 @@
           done: Boolean(week.chinchilla[todayIdx]), isBonus: false,
         });
       }
+      st.parentTasks.filter(pt => pt.dayIdx === todayIdx).forEach(pt => {
+        todayTasks.push({
+          type: 'parent-task', taskId: pt.id, icon: ICONS.star,
+          title: pt.title,
+          subtitle: `От родителей · ${pt.hasBonus ? `+${pt.reward} ₴` : 'без бонуса'}`,
+          done: Boolean(pt.done), isBonus: Boolean(pt.hasBonus),
+        });
+      });
 
       const todayHtml = isCurrentWeek ? `
         <section class="card rounded-3xl p-5 space-y-3.5">
@@ -1289,11 +1581,11 @@
           ${todayTasks.length > 0 ? `
             <div class="space-y-2.5">
               ${todayTasks.map(t => `
-                <button data-action="${t.type === 'kitchen' ? 'toggle-kitchen' : 'toggle-chin'}" data-day="${t.dayIdx}" data-person="${person}"
+                <button data-action="${t.type === 'kitchen' ? 'toggle-kitchen' : (t.type === 'parent-task' ? 'toggle-parent-task' : 'toggle-chin')}" ${t.taskId ? `data-id="${t.taskId}"` : `data-day="${t.dayIdx}" data-person="${person}"`}
                   class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left check-pop ${
                     t.done
                       ? 'bg-emerald-500/10 border-emerald-400/35'
-                      : 'bg-white/[0.03] border-white/[0.08] hover:border-accent-soft'
+                      : (t.isBonus ? 'row-gold' : 'bg-white/[0.03] border-white/[0.08] hover:border-accent-soft')
                   }">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class="w-10 h-10 rounded-xl icon-box flex items-center justify-center shrink-0">${t.icon}</span>
@@ -1324,7 +1616,87 @@
 
       const pendingLabel = st.pendingCount > 0 ? `+ ${st.pendingCount} на решении` : '';
 
+      const seenSet = loadSeenTaskIds();
+      const unseenTasks = st.parentTasks.filter(pt => !pt.done && !seenSet.has(pt.id));
+      const newTasksBanner = unseenTasks.length > 0 ? `
+        <section class="rounded-2xl p-3.5 row-gold flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.18em] text-gold font-bold">Новое задание от родителей</p>
+            <p class="text-sm font-semibold text-white mt-0.5 break-words">${escapeHtml(unseenTasks[0].title)} · ${DAYS[unseenTasks[0].dayIdx]?.short || ''}${unseenTasks[0].hasBonus ? ` (+${unseenTasks[0].reward} ₴)` : ''}</p>
+          </div>
+          <button data-action="ack-parent-task" data-id="${unseenTasks[0].id}" class="px-3 py-1.5 rounded-full btn-gold text-xs font-bold shrink-0 check-pop">Понятно</button>
+        </section>
+      ` : '';
+
+      const dueNow = isSettlementDue(currentWeekKey);
+      const myPaid = getWeekPaid(currentWeekKey, person);
+      const myCarryDebt = getCarryOverDebt(person, currentWeekKey);
+      const myUnpaidTotal = Math.max(0, st.totalMoney - myPaid) + myCarryDebt;
+      const showNotifPrompt = ('Notification' in window) && Notification.permission === 'default';
+
+      // Previous week payment breakdown (visible to Kirill & Nastya)
+      const prevWeekKey = formatWeekKey(addDays(parseWeekKey(currentWeekKey), -7));
+      const hasPrevWeek = Boolean(state.weeks && state.weeks[prevWeekKey]);
+      const prevWeekObj = hasPrevWeek ? ensureWeek(state, prevWeekKey) : null;
+      const prevEarned = prevWeekObj ? getStats(prevWeekObj, person).totalMoney : 0;
+      const prevPaid = hasPrevWeek ? getWeekPaid(prevWeekKey, person) : 0;
+      const prevUnpaid = Math.max(0, prevEarned - prevPaid);
+      const olderDebt = Math.max(0, myCarryDebt - prevUnpaid);
+
+      const childPayoutsCard = (hasPrevWeek || myPaid > 0 || myCarryDebt > 0 || dueNow) ? `
+        <section class="card rounded-3xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-[#8c9099] font-semibold">Выплаты</p>
+              <h3 class="font-serif-display text-lg font-semibold text-white mt-0.5">Статус денег</h3>
+            </div>
+            ${myUnpaidTotal === 0 && (prevEarned > 0 || myPaid > 0 || (dueNow && st.totalMoney > 0))
+              ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold">Всё оплачено ✓</span>`
+              : (myCarryDebt > 0 || (dueNow && myUnpaidTotal > 0)
+                  ? `<span class="px-2.5 py-1 rounded-full badge-gold text-[11px] font-bold">Осталось: ${dueNow ? myUnpaidTotal : myCarryDebt} ₴</span>`
+                  : `<span class="text-[11px] text-[#8c9099] font-medium">Выплата в Вс</span>`)
+            }
+          </div>
+
+          <div class="space-y-2 text-xs">
+            ${hasPrevWeek ? `
+              <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3 flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <p class="font-semibold text-white">Прошлая неделя</p>
+                  <p class="text-[11px] text-[#8c9099] mt-0.5">Начислено: ${prevEarned} ₴ · Скинули: <span class="text-emerald-300 font-semibold">${prevPaid} ₴</span></p>
+                </div>
+                ${prevUnpaid > 0
+                  ? `<span class="px-2.5 py-1 rounded-full badge-gold text-[11px] font-bold">Ещё ${prevUnpaid} ₴</span>`
+                  : `<span class="text-[11px] font-bold text-emerald-300">Выплачено ✓</span>`
+                }
+              </div>
+            ` : ''}
+
+            ${olderDebt > 0 ? `
+              <div class="rounded-2xl row-gold p-3 flex items-center justify-between gap-2">
+                <span class="font-semibold text-gold">Долг с более ранних недель</span>
+                <span class="font-extrabold text-gold">${olderDebt} ₴</span>
+              </div>
+            ` : ''}
+
+            ${(dueNow || myPaid > 0) ? `
+              <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3 flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <p class="font-semibold text-white">Эта неделя</p>
+                  <p class="text-[11px] text-[#8c9099] mt-0.5">Начислено: ${st.totalMoney} ₴ · Скинули: <span class="text-emerald-300 font-semibold">${myPaid} ₴</span></p>
+                </div>
+                ${Math.max(0, st.totalMoney - myPaid) > 0
+                  ? `<span class="px-2.5 py-1 rounded-full ${dueNow ? 'badge-gold' : 'bg-white/[0.05] border border-white/[0.09] text-[#8c9099]'} text-[11px] font-bold">Ещё ${Math.max(0, st.totalMoney - myPaid)} ₴</span>`
+                  : `<span class="text-[11px] font-bold text-emerald-300">Выплачено ✓</span>`
+                }
+              </div>
+            ` : ''}
+          </div>
+        </section>
+      ` : '';
+
       return `
+        ${newTasksBanner}
         <!-- Hero Card (Obsidian Ember) -->
         <section class="card-ember rounded-3xl p-5 sm:p-6">
           <div class="flex items-center justify-between gap-4">
@@ -1356,12 +1728,24 @@
                 <span class="px-3.5 py-1 rounded-full btn-ember text-sm font-extrabold">${st.totalMoney} ₴</span>
               </div>
             </div>
-            <div class="flex items-center gap-3 flex-wrap text-[11px] font-semibold">
-              <span class="text-[#8c9099]">Дела: <span class="text-white">${st.choresMoney} ₴</span></span>
-              <span class="text-[#8c9099]">Оценки: <span class="text-emerald-300">+${st.gradesMoney} ₴</span>${st.gradesCount ? ` (${st.gradesCount})` : ''}</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap text-[11px] font-semibold">
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="text-[#8c9099]">Дела: <span class="text-white">${st.choresMoney} ₴</span></span>
+                <span class="text-[#8c9099]">Оценки: <span class="text-emerald-300">+${st.gradesMoney} ₴</span>${st.gradesCount ? ` (${st.gradesCount})` : ''}</span>
+              </div>
+              ${dueNow
+                ? (myUnpaidTotal === 0 && (st.totalMoney > 0 || myCarryDebt === 0)
+                    ? `<span class="text-emerald-300 font-bold">Выплачено ✓</span>`
+                    : `<span class="text-gold font-bold">К выплате: ${myUnpaidTotal} ₴</span>`)
+                : (myCarryDebt > 0
+                    ? `<span class="text-gold font-bold">+${myCarryDebt} ₴ долг с прошл.</span>`
+                    : `<span class="text-[#6d727d]">Выплата в Вс</span>`)
+              }
             </div>
           </div>
         </section>
+
+        ${childPayoutsCard}
 
         ${todayHtml}
 
@@ -1450,6 +1834,42 @@
             }).join('')}
           </div>
         </section>
+
+        ${(st.parentTasks.length > 0 || showNotifPrompt) ? `
+          <section class="card rounded-3xl p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Поручения</p>
+                <h3 class="font-serif-display text-xl font-semibold text-white mt-0.5">Задания от родителей</h3>
+              </div>
+              ${st.parentTasks.length > 0 ? `<span class="text-xs font-semibold text-[#8c9099]">${st.parentTasksDoneCount}/${st.parentTasks.length}</span>` : ''}
+            </div>
+            ${st.parentTasks.length > 0 ? `
+              <div class="space-y-2">
+                ${st.parentTasks.map(pt => `
+                  <button data-action="toggle-parent-task" data-id="${pt.id}"
+                    class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left check-pop ${
+                      pt.done
+                        ? 'bg-emerald-500/10 border-emerald-400/35'
+                        : (pt.hasBonus ? 'row-gold' : 'bg-white/[0.03] border-white/[0.08]')
+                    }">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">${ICONS.star}</span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold ${pt.done ? 'line-through text-[#8c9099]' : 'text-white'} break-words">${escapeHtml(pt.title)}</p>
+                        <p class="text-[11px] font-semibold mt-0.5 ${pt.hasBonus ? 'text-gold' : 'text-[#8c9099]'}">${DAYS[pt.dayIdx]?.short || ''} · ${pt.hasBonus ? `+${pt.reward} ₴` : 'без бонуса'}</p>
+                      </div>
+                    </div>
+                    ${renderCheckbox(Boolean(pt.done))}
+                  </button>
+                `).join('')}
+              </div>
+            ` : `<p class="text-xs text-[#6d727d]">Пока новых заданий нет.</p>`}
+            ${showNotifPrompt ? `
+              <button data-action="enable-notif" class="w-full py-2.5 px-3 rounded-xl btn-ghost text-xs font-semibold check-pop">Включить уведомления о заданиях</button>
+            ` : ''}
+          </section>
+        ` : ''}
 
         <!-- Extra Bonus Chores -->
         <section class="card rounded-3xl p-5 space-y-3.5">
@@ -1591,6 +2011,18 @@
         }
       });
 
+      (week.parentTasks || []).forEach(pt => {
+        if (!pt.done) return;
+        feed.push({
+          icon: ICONS.star, who: pt.person,
+          text: `Задание от родителей: ${pt.title}`,
+          day: DAYS[pt.dayIdx]?.short || '',
+          badge: pt.hasBonus ? `+${pt.reward} ₴` : '✓ без бонуса',
+          badgeCls: pt.hasBonus ? 'badge-gold' : 'bg-white/[0.04] border-white/[0.09] text-emerald-300',
+          isBonus: Boolean(pt.hasBonus),
+        });
+      });
+
       week.extras.forEach(ex => {
         const ic = ex.category === 'kitchen' ? ICONS.kitchen : (ex.category === 'cooking' ? ICONS.cook : ICONS.star);
         const canEditReward = ex.category !== 'kitchen';
@@ -1610,7 +2042,21 @@
         });
       });
 
-      const renderSummaryCard = (person, st, iconSvg) => `
+      const dueNow = isSettlementDue(currentWeekKey);
+      const getPaymentMeta = (person, st) => {
+        const weekPaid = getWeekPaid(currentWeekKey, person);
+        const carryDebt = getCarryOverDebt(person, currentWeekKey);
+        const weekUnpaid = Math.max(0, st.totalMoney - weekPaid);
+        const totalDue = weekUnpaid + carryDebt;
+        return { weekPaid, carryDebt, weekUnpaid, totalDue };
+      };
+      const kPay = getPaymentMeta('kirill', k);
+      const sPay = getPaymentMeta('sister', s);
+
+      const renderSummaryCard = (person, st, iconSvg) => {
+        const pm = getPaymentMeta(person, st);
+        const allPaid = pm.totalDue === 0 && (st.totalMoney > 0 || pm.carryDebt > 0 || pm.weekPaid > 0);
+        return `
         <div class="card-ember rounded-3xl p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -1651,15 +2097,87 @@
               <span>За оценки (${st.gradesCount}):</span>
               <span class="font-bold text-emerald-300">+${st.gradesMoney} ₴</span>
             </div>
+            ${pm.carryDebt > 0 ? `
+              <div class="flex items-center justify-between gap-2 text-gold font-semibold">
+                <span>Долг с прошлых недель:</span>
+                <span>+${pm.carryDebt} ₴</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="pt-2 border-t border-white/[0.07] space-y-2">
+            ${dueNow ? (
+              allPaid ? `
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-emerald-300">Оплачено ✓</span>
+                  <button data-action="open-payment" data-person="${person}" class="text-[11px] text-[#8c9099] hover:text-white font-semibold">Изменить</button>
+                </div>
+              ` : `
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-[#8c9099]">К выплате:</span>
+                  <span class="text-sm font-extrabold text-gold">${pm.totalDue} ₴</span>
+                </div>
+                ${pm.weekPaid > 0 ? `<p class="text-[10px] text-[#8c9099]">Уже скинули за эту неделю: ${pm.weekPaid} ₴</p>` : ''}
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button data-action="mark-paid-all" data-person="${person}" class="py-2 rounded-full btn-done text-[11px] font-bold check-pop">Скинули всё ✓</button>
+                  <button data-action="open-payment" data-person="${person}" class="py-2 rounded-full btn-ghost text-[11px] font-semibold check-pop">Указать сумму</button>
+                </div>
+              `
+            ) : `
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-[#8c9099]">Накоплено (выплата в Вс):</span>
+                <span class="font-bold text-white">${st.totalMoney} ₴</span>
+              </div>
+              ${pm.carryDebt > 0 ? `
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <span class="text-[11px] font-semibold text-gold">Остаток с прошл. недель: ${pm.carryDebt} ₴</span>
+                  <button data-action="open-payment" data-person="${person}" class="text-[10px] px-2.5 py-1 rounded-full btn-gold font-bold check-pop">Закрыть</button>
+                </div>
+              ` : ''}
+            `}
           </div>
         </div>
-      `;
+      `;};
 
       return `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           ${renderSummaryCard('kirill', k, ICONS.user)}
           ${renderSummaryCard('sister', s, ICONS.sister)}
         </div>
+
+        <!-- Send Tasks to Kids (Parents) -->
+        <section class="card rounded-3xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-accent font-semibold">Поручения на день</p>
+              <h3 class="font-serif-display text-xl font-semibold text-white mt-0.5">Задания от родителей</h3>
+            </div>
+            <button data-action="open-parent-task" class="px-3.5 py-2 rounded-full btn-ember text-xs font-bold check-pop shrink-0">+ Отправить</button>
+          </div>
+          ${(week.parentTasks || []).length > 0 ? `
+            <div class="space-y-2">
+              ${(week.parentTasks || []).map(pt => `
+                <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl border ${pt.done ? 'bg-emerald-500/10 border-emerald-400/35' : (pt.hasBonus ? 'row-gold' : 'bg-white/[0.03] border-white/[0.07]')}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">${ICONS.star}</span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold ${pt.done ? 'line-through text-[#8c9099]' : 'text-white'} break-words">${escapeHtml(pt.title)}</p>
+                      <p class="text-[11px] text-[#8c9099] mt-0.5">${escapeHtml(getPersonName(pt.person))} · ${DAYS[pt.dayIdx]?.short || ''} · ${pt.hasBonus ? `<span class="text-gold font-bold">+${pt.reward} ₴</span>` : 'без бонуса'}${pt.done ? ' · <span class="text-emerald-300 font-semibold">выполнено ✓</span>' : ''}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button data-action="share-parent-task" data-id="${pt.id}" title="Отправить в мессенджер" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center text-xs check-pop">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
+                    </button>
+                    <button data-action="remove-parent-task" data-id="${pt.id}" class="text-xs text-[#8c9099] hover:text-rose-300 px-1.5 py-1 font-semibold">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <p class="text-xs text-[#6d727d] text-center py-1">На этой неделе заданий детям пока не отправляли.</p>
+          `}
+        </section>
 
         ${renderWeekOverviewSection(week, 'Режим родителей · нажми «Назначить ₴» на доп. готовке или деле ниже')}
 
@@ -1739,7 +2257,7 @@
                   <span class="w-8 h-8 rounded-lg icon-box flex items-center justify-center shrink-0">${ICONS.user}</span>
                   <span class="font-serif-display text-base font-semibold text-white">${escapeHtml(getPersonName('kirill'))}</span>
                 </div>
-                <span class="text-xs font-extrabold text-accent">${k.totalMoney} ₴</span>
+                <span class="text-xs font-extrabold text-accent">${dueNow ? `${kPay.totalDue} ₴ к выплате` : `${k.totalMoney} ₴ накопл.`}</span>
               </div>
               <p class="font-mono text-sm tracking-wider font-semibold text-white select-all">4441 1110 4278 6875</p>
               <button data-action="copy-card" data-card="4441111042786875" class="w-full py-2 rounded-full btn-ember text-xs font-bold check-pop">Скопировать номер</button>
@@ -1750,7 +2268,7 @@
                   <span class="w-8 h-8 rounded-lg icon-box flex items-center justify-center shrink-0">${ICONS.sister}</span>
                   <span class="font-serif-display text-base font-semibold text-white">${escapeHtml(getPersonName('sister'))}</span>
                 </div>
-                <span class="text-xs font-extrabold text-accent">${s.totalMoney} ₴</span>
+                <span class="text-xs font-extrabold text-accent">${dueNow ? `${sPay.totalDue} ₴ к выплате` : `${s.totalMoney} ₴ накопл.`}</span>
               </div>
               <p class="font-mono text-sm tracking-wider font-semibold text-white select-all">4874 0700 3194 9819</p>
               <button data-action="copy-card" data-card="4874070031949819" class="w-full py-2 rounded-full btn-ember text-xs font-bold check-pop">Скопировать номер</button>
@@ -1820,6 +2338,18 @@
           else if (action === 'remove-extra') removeExtra(btn.dataset.id);
           else if (action === 'open-grade') openGradeModal(btn.dataset.person);
           else if (action === 'remove-grade') removeGrade(btn.dataset.id);
+          else if (action === 'open-parent-task') openParentTaskModal();
+          else if (action === 'toggle-parent-task') toggleParentTask(btn.dataset.id);
+          else if (action === 'remove-parent-task') removeParentTask(btn.dataset.id);
+          else if (action === 'ack-parent-task') acknowledgeParentTask(btn.dataset.id);
+          else if (action === 'share-parent-task') {
+            const w = ensureWeek(state, currentWeekKey);
+            const pt = (w.parentTasks || []).find(x => x.id === btn.dataset.id);
+            if (pt) shareTaskText(pt);
+          }
+          else if (action === 'mark-paid-all') markAllPaid(btn.dataset.person);
+          else if (action === 'open-payment') openPaymentModal(btn.dataset.person);
+          else if (action === 'enable-notif') requestNotifPermission();
           else if (action === 'edit-reward') openBonusRewardModal(btn.dataset.id);
           else if (action === 'copy-card') {
             const num = btn.dataset.card;
@@ -2100,7 +2630,15 @@
       if (e.key === 'Enter') document.getElementById('submitGradeBtn').click();
     });
 
+    function syncSlider(sliderEl, displayEl) {
+      const val = Math.max(0, Math.min(100, Number(sliderEl.value) || 0));
+      sliderEl.style.setProperty('--slider-pct', `${val}%`);
+      if (displayEl) displayEl.textContent = `${val} ₴`;
+    }
+
     const bonusRewardModal = document.getElementById('bonusRewardModal');
+    const bonusRewardInput = document.getElementById('bonusRewardInput');
+    const bonusRewardDisplay = document.getElementById('bonusRewardDisplay');
     let editingExtraId = null;
     function openBonusRewardModal(extraId) {
       const w = ensureWeek(state, currentWeekKey);
@@ -2108,17 +2646,24 @@
       if (!ex) return;
       editingExtraId = extraId;
       document.getElementById('bonusRewardDesc').textContent = `${getPersonName(ex.person)} — ${ex.category === 'cooking' ? 'Доп. готовка: ' : ''}${ex.title}`;
-      document.getElementById('bonusRewardInput').value = typeof ex.reward === 'number' ? ex.reward : '';
+      const startVal = typeof ex.reward === 'number' ? Math.max(0, Math.min(100, Math.round(ex.reward / 5) * 5)) : 50;
+      bonusRewardInput.value = String(startVal);
+      syncSlider(bonusRewardInput, bonusRewardDisplay);
       bonusRewardModal.classList.remove('hidden');
-      setTimeout(() => document.getElementById('bonusRewardInput').focus(), 80);
     }
-    bonusRewardModal.querySelectorAll('[data-quick-uah]').forEach(btn => {
-      btn.addEventListener('click', () => { document.getElementById('bonusRewardInput').value = btn.dataset.quickUah; });
+    bonusRewardInput.addEventListener('input', () => syncSlider(bonusRewardInput, bonusRewardDisplay));
+    document.getElementById('bonusMinusBtn').addEventListener('click', () => {
+      bonusRewardInput.value = String(Math.max(0, Number(bonusRewardInput.value) - 5));
+      syncSlider(bonusRewardInput, bonusRewardDisplay);
+    });
+    document.getElementById('bonusPlusBtn').addEventListener('click', () => {
+      bonusRewardInput.value = String(Math.min(100, Number(bonusRewardInput.value) + 5));
+      syncSlider(bonusRewardInput, bonusRewardDisplay);
     });
     document.getElementById('closeBonusRewardBtn').addEventListener('click', () => bonusRewardModal.classList.add('hidden'));
     bonusRewardModal.addEventListener('click', (e) => { if (e.target === bonusRewardModal) bonusRewardModal.classList.add('hidden'); });
     document.getElementById('saveBonusRewardBtn').addEventListener('click', () => {
-      const num = Math.max(0, Number(document.getElementById('bonusRewardInput').value.trim()) || 0);
+      const num = Math.max(0, Math.min(100, Number(bonusRewardInput.value) || 0));
       const w = ensureWeek(state, currentWeekKey);
       const ex = w.extras.find(e => e.id === editingExtraId);
       if (ex) { ex.reward = num; saveState(); showToast(`Бонус назначен: +${num} ₴`); }
@@ -2226,6 +2771,138 @@
       };
       reader.readAsText(file);
       e.target.value = '';
+    });
+
+    // ======== NOTIFICATIONS ========
+    function requestNotifPermission() {
+      if (!('Notification' in window)) {
+        showToast('Браузер не поддерживает уведомления');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          showToast('Уведомления включены ✓');
+          render();
+        } else {
+          showToast('Уведомления не разрешены');
+        }
+      });
+    }
+    const enableNotifBtn = document.getElementById('enableNotifBtn');
+    if (enableNotifBtn) enableNotifBtn.addEventListener('click', requestNotifPermission);
+
+    // ======== PARENT TASK MODAL ========
+    const parentTaskModal = document.getElementById('parentTaskModal');
+    const ptTitleInput = document.getElementById('ptTitleInput');
+    const ptBonusInput = document.getElementById('ptBonusInput');
+    const ptBonusAmountWrap = document.getElementById('ptBonusAmountWrap');
+    let ptTarget = 'kirill';
+    let ptDayIdx = getTodayIdx();
+    let ptHasBonus = true;
+
+    function syncPtUI() {
+      document.querySelectorAll('#ptTargetPicker [data-pt-target]').forEach(b => {
+        b.classList.toggle('active', b.dataset.ptTarget === ptTarget);
+      });
+      document.getElementById('ptBonusYesBtn').classList.toggle('active', ptHasBonus);
+      document.getElementById('ptBonusNoBtn').classList.toggle('active', !ptHasBonus);
+      ptBonusAmountWrap.classList.toggle('hidden', !ptHasBonus);
+    }
+    document.querySelectorAll('#ptTargetPicker [data-pt-target]').forEach(b => {
+      b.addEventListener('click', () => { ptTarget = b.dataset.ptTarget; syncPtUI(); });
+    });
+    document.getElementById('ptBonusYesBtn').addEventListener('click', () => { ptHasBonus = true; syncPtUI(); });
+    document.getElementById('ptBonusNoBtn').addEventListener('click', () => { ptHasBonus = false; syncPtUI(); });
+    const ptBonusDisplay = document.getElementById('ptBonusDisplay');
+    ptBonusInput.addEventListener('input', () => syncSlider(ptBonusInput, ptBonusDisplay));
+    document.getElementById('ptBonusMinusBtn').addEventListener('click', () => {
+      ptBonusInput.value = String(Math.max(0, Number(ptBonusInput.value) - 5));
+      syncSlider(ptBonusInput, ptBonusDisplay);
+    });
+    document.getElementById('ptBonusPlusBtn').addEventListener('click', () => {
+      ptBonusInput.value = String(Math.min(100, Number(ptBonusInput.value) + 5));
+      syncSlider(ptBonusInput, ptBonusDisplay);
+    });
+
+    function openParentTaskModal() {
+      ptTarget = 'kirill';
+      ptDayIdx = getTodayIdx();
+      ptHasBonus = true;
+      ptTitleInput.value = '';
+      ptBonusInput.value = '50';
+      syncSlider(ptBonusInput, ptBonusDisplay);
+      document.querySelector('[data-pt-target="kirill"]').textContent = getPersonName('kirill');
+      document.querySelector('[data-pt-target="sister"]').textContent = getPersonName('sister');
+      renderDayPicker('ptDayPicker', ptDayIdx, (idx) => { ptDayIdx = idx; });
+      syncPtUI();
+      parentTaskModal.classList.remove('hidden');
+      setTimeout(() => ptTitleInput.focus(), 80);
+    }
+    document.getElementById('closeParentTaskBtn').addEventListener('click', () => parentTaskModal.classList.add('hidden'));
+    parentTaskModal.addEventListener('click', (e) => { if (e.target === parentTaskModal) parentTaskModal.classList.add('hidden'); });
+    document.getElementById('submitParentTaskBtn').addEventListener('click', () => {
+      const title = ptTitleInput.value.trim();
+      if (!title) { showToast('Напиши, что нужно сделать'); return; }
+      const reward = ptHasBonus ? Math.max(0, Number(ptBonusInput.value) || 0) : 0;
+      const w = ensureWeek(state, currentWeekKey);
+      const targets = ptTarget === 'both' ? ['kirill', 'sister'] : [ptTarget];
+      targets.forEach(p => {
+        w.parentTasks.unshift({
+          id: 'pt_' + Date.now() + '_' + p + '_' + Math.random().toString(36).slice(2, 5),
+          person: p,
+          title,
+          dayIdx: ptDayIdx,
+          hasBonus: ptHasBonus,
+          reward,
+          done: false,
+          ts: Date.now()
+        });
+      });
+      saveState();
+      parentTaskModal.classList.add('hidden');
+      showToast(ptTarget === 'both' ? 'Задание отправлено обоим ✓' : `Задание отправлено: ${getPersonName(ptTarget)} ✓`);
+      render();
+    });
+    ptTitleInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('submitParentTaskBtn').click();
+    });
+
+    // ======== PAYMENT MODAL (PARENTS) ========
+    const paymentModal = document.getElementById('paymentModal');
+    const paymentAmountInput = document.getElementById('paymentAmountInput');
+    let payingPerson = 'kirill';
+    function openPaymentModal(person) {
+      payingPerson = person;
+      const w = ensureWeek(state, currentWeekKey);
+      const st = getStats(w, person);
+      const curPaid = getWeekPaid(currentWeekKey, person);
+      const carry = getCarryOverDebt(person, currentWeekKey);
+      document.getElementById('paymentModalSubtitle').textContent = `${getPersonName(person)} · ${formatWeekRange(currentWeekKey)}`;
+      document.getElementById('paymentModalInfo').textContent = carry > 0
+        ? `Начислено за эту неделю: ${st.totalMoney} ₴ · Долг с прошлых недель: ${carry} ₴`
+        : `Начислено за эту неделю: ${st.totalMoney} ₴`;
+      paymentAmountInput.value = String(curPaid);
+      paymentModal.classList.remove('hidden');
+      setTimeout(() => paymentAmountInput.focus(), 80);
+    }
+    document.getElementById('closePaymentBtn').addEventListener('click', () => paymentModal.classList.add('hidden'));
+    paymentModal.addEventListener('click', (e) => { if (e.target === paymentModal) paymentModal.classList.add('hidden'); });
+    document.getElementById('payQuickAllBtn').addEventListener('click', () => {
+      markAllPaid(payingPerson);
+      paymentModal.classList.add('hidden');
+    });
+    document.getElementById('payQuickZeroBtn').addEventListener('click', () => {
+      paymentAmountInput.value = '0';
+    });
+    document.getElementById('savePaymentBtn').addEventListener('click', () => {
+      const amount = Math.max(0, Number(paymentAmountInput.value) || 0);
+      const w = ensureWeek(state, currentWeekKey);
+      if (!w.payments) w.payments = { kirill: 0, sister: 0 };
+      w.payments[payingPerson] = amount;
+      saveState();
+      paymentModal.classList.add('hidden');
+      showToast(`Выплата сохранена: ${amount} ₴`);
+      render();
     });
 
     const confirmResetModal = document.getElementById('confirmResetModal');
