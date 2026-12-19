@@ -6,7 +6,7 @@
   <title>График дел</title>
   <meta name="theme-color" content="#090a0d" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icon.svg?v=2" type="image/svg+xml" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -520,7 +520,7 @@
       </div>
 
       <button id="saveSettingsBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Сохранить</button>
-      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 2.4 · Чистая шапка</p>
+      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 2.5 · Готовка в обзоре</p>
     </div>
   </div>
 
@@ -905,44 +905,62 @@
           <div class="overflow-x-auto no-scrollbar">
             <table class="w-full text-left border-collapse min-w-[300px]">
               <thead>
-                <tr class="text-[10px] uppercase tracking-[0.16em] text-[#6d727d] border-b border-white/[0.07]">
-                  <th class="py-2 pr-2 font-semibold">День</th>
-                  <th class="py-2 px-2 font-semibold">Кухня</th>
-                  <th class="py-2 pl-2 font-semibold">Шиншиллы</th>
+                <tr class="text-[10px] uppercase tracking-[0.14em] text-[#6d727d] border-b border-white/[0.07]">
+                  <th class="py-2 pr-1.5 font-semibold">День</th>
+                  <th class="py-2 px-1 font-semibold">Кухня</th>
+                  <th class="py-2 px-1 font-semibold">Шинш.</th>
+                  <th class="py-2 pl-1 font-semibold">Готовка</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-white/[0.05] text-sm">
+              <tbody class="divide-y divide-white/[0.05] text-xs">
                 ${DAYS.map(d => {
                   const isToday = isCurrentWeek && d.idx === todayIdx;
                   const kitchenDone = d.kitchen === 'free' ? Boolean(week.fridayOwner) : Boolean(week.kitchen[d.idx]);
                   const kitchenOwner = d.kitchen === 'free'
-                    ? (week.fridayOwner ? getPersonName(week.fridayOwner) : 'Ничейный день')
+                    ? (week.fridayOwner ? getPersonName(week.fridayOwner) : 'Ничейный')
                     : getPersonName(d.kitchen);
                   const kitchenBadge = kitchenDone
                     ? (d.kitchen === 'free'
-                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full badge-gold text-xs font-bold">★ ${escapeHtml(kitchenOwner)}</span>`
-                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-semibold">✓ ${escapeHtml(kitchenOwner)}</span>`)
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full badge-gold text-[11px] font-bold whitespace-nowrap">★ ${escapeHtml(kitchenOwner)}</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-semibold whitespace-nowrap">✓ ${escapeHtml(kitchenOwner)}</span>`)
                     : (d.kitchen === 'free'
-                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full badge-gold text-xs font-semibold">+${state.settings.extraKitchenAmount} ₴</span>`
-                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[#8c9099] text-xs font-medium">• ${escapeHtml(kitchenOwner)}</span>`);
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full badge-gold text-[11px] font-semibold whitespace-nowrap">+${state.settings.extraKitchenAmount} ₴</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[#8c9099] text-[11px] font-medium whitespace-nowrap">• ${escapeHtml(kitchenOwner)}</span>`);
 
                   const chinHtml = d.chinchilla
                     ? (week.chinchilla[d.idx]
-                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-semibold">✓ ${escapeHtml(getPersonName(d.chinchilla))}</span>`
-                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[#8c9099] text-xs font-medium">• ${escapeHtml(getPersonName(d.chinchilla))}</span>`)
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-semibold whitespace-nowrap">✓ ${escapeHtml(getPersonName(d.chinchilla))}</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[#8c9099] text-[11px] font-medium whitespace-nowrap">• ${escapeHtml(getPersonName(d.chinchilla))}</span>`)
+                    : `<span class="text-xs text-[#444852]">—</span>`;
+
+                  const cookBadges = [];
+                  ['kirill', 'sister'].forEach(p => {
+                    if (week.cooking[p] && week.cooking[p].dayIdx === d.idx) {
+                      cookBadges.push(`<span title="${escapeHtml(week.cooking[p].dish)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-semibold whitespace-nowrap">✓ ${escapeHtml(getPersonName(p))}</span>`);
+                    }
+                  });
+                  (week.extras || []).forEach(ex => {
+                    if (ex.category === 'cooking' && ex.dayIdx === d.idx) {
+                      cookBadges.push(`<span title="${escapeHtml(ex.title)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-full badge-gold text-[11px] font-bold whitespace-nowrap">★ ${escapeHtml(getPersonName(ex.person))}</span>`);
+                    }
+                  });
+                  const cookHtml = cookBadges.length > 0
+                    ? `<div class="flex flex-col gap-1 items-start">${cookBadges.join('')}</div>`
                     : `<span class="text-xs text-[#444852]">—</span>`;
 
                   return `
                     <tr class="${isToday ? 'bg-accent-soft' : ''}">
-                      <td class="py-2.5 pr-2 font-semibold whitespace-nowrap ${isToday ? 'text-accent' : 'text-white'}">${d.short}${isToday ? ' •' : ''}</td>
-                      <td class="py-2.5 px-2">${kitchenBadge}</td>
-                      <td class="py-2.5 pl-2">${chinHtml}</td>
+                      <td class="py-2.5 pr-1.5 font-bold whitespace-nowrap text-sm ${isToday ? 'text-accent' : 'text-white'}">${d.short}${isToday ? ' •' : ''}</td>
+                      <td class="py-2.5 px-1">${kitchenBadge}</td>
+                      <td class="py-2.5 px-1">${chinHtml}</td>
+                      <td class="py-2.5 pl-1">${cookHtml}</td>
                     </tr>
                   `;
                 }).join('')}
               </tbody>
             </table>
           </div>
+          <p class="text-[11px] text-[#6d727d]">✓ — по графику · ★ — доп. (бонус)</p>
         </section>
       `;
     }
