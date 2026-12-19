@@ -24,18 +24,16 @@
   <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
   <rect width="512" height="512" rx="112" fill="url(#warmCorner)"/>
 
-  <!-- Clean Bold Geometric House Roof -->
-  <path d="M108 238 242 122a22 22 0 0 1 28 0l134 116c12 10 5 29-11 29h-23v106a30 30 0 0 1-30 30H172a30 30 0 0 1-30-30V267h-23c-16 0-23-19-11-29Z"
-        fill="url(#houseBody)"/>
-
-  <!-- Sculpted Dark Inner Cutout / Checkmark Card -->
-  <rect x="192" y="244" width="128" height="128" rx="34" fill="#0d0f14"/>
-
-  <!-- Bold Vibrant Orange Checkmark -->
-  <path d="m226 308 22 22 42-46"
-        fill="none"
-        stroke="url(#orangeGrad)"
-        stroke-width="22"
-        stroke-linecap="round"
-        stroke-linejoin="round"/>
+  <!-- Optically Centered Geometric House -->
+  <g transform="translate(0, -18)">
+    <path d="M108 238 242 122a22 22 0 0 1 28 0l134 116c12 10 5 29-11 29h-23v106a30 30 0 0 1-30 30H172a30 30 0 0 1-30-30V267h-23c-16 0-23-19-11-29Z"
+          fill="url(#houseBody)"/>
+    <rect x="192" y="244" width="128" height="128" rx="34" fill="#0d0f14"/>
+    <path d="m226 308 22 22 42-46"
+          fill="none"
+          stroke="url(#orangeGrad)"
+          stroke-width="22"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+  </g>
 </svg>
