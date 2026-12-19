@@ -69,17 +69,34 @@
       --accent-text: var(--accent-dark);
     }
 
-    /* Accent themes (10 options) */
+    /* Accent themes (12 distinct colors ordered by rainbow + neutral coffee) */
+    [data-accent="red"]      { --accent:#ef4444; --accent-bright:#f87171; --accent-dark:#b91c1c; --accent-rgb:239,68,68; --accent-ink:#ffffff; }
     [data-accent="orange"]   { --accent:#ff6b1a; --accent-bright:#ff8533; --accent-dark:#c94a08; --accent-rgb:255,107,26; --accent-ink:#0b0c10; }
-    [data-accent="espresso"] { --accent:#8b5a3c; --accent-bright:#b68364; --accent-dark:#683e26; --accent-rgb:139,90,60; --accent-ink:#fbf6f0; }
-    [data-accent="emerald"]  { --accent:#10b981; --accent-bright:#34d399; --accent-dark:#047857; --accent-rgb:16,185,129; --accent-ink:#04150e; }
+    [data-accent="yellow"]   { --accent:#eab308; --accent-bright:#facc15; --accent-dark:#a16207; --accent-rgb:234,179,8; --accent-ink:#171102; }
+    [data-accent="lime"]     { --accent:#84cc16; --accent-bright:#a3e635; --accent-dark:#4d7c0f; --accent-rgb:132,204,22; --accent-ink:#0e1702; }
+    [data-accent="green"]    { --accent:#16a34a; --accent-bright:#4ade80; --accent-dark:#15803d; --accent-rgb:22,163,74; --accent-ink:#04140a; }
     [data-accent="teal"]     { --accent:#14b8a6; --accent-bright:#2dd4bf; --accent-dark:#0f766e; --accent-rgb:20,184,166; --accent-ink:#041413; }
-    [data-accent="cyan"]     { --accent:#38bdf8; --accent-bright:#60cdff; --accent-dark:#0369a1; --accent-rgb:56,189,248; --accent-ink:#05141f; }
-    [data-accent="indigo"]   { --accent:#6366f1; --accent-bright:#818cf8; --accent-dark:#4338ca; --accent-rgb:99,102,241; --accent-ink:#ffffff; }
-    [data-accent="violet"]   { --accent:#a855f7; --accent-bright:#c084fc; --accent-dark:#7e22ce; --accent-rgb:168,85,247; --accent-ink:#ffffff; }
+    [data-accent="sky"]      { --accent:#38bdf8; --accent-bright:#7dd3fc; --accent-dark:#0369a1; --accent-rgb:56,189,248; --accent-ink:#05141f; }
+    [data-accent="blue"]     { --accent:#3b82f6; --accent-bright:#60a5fa; --accent-dark:#1d4ed8; --accent-rgb:59,130,246; --accent-ink:#ffffff; }
+    [data-accent="violet"]   { --accent:#8b5cf6; --accent-bright:#a78bfa; --accent-dark:#6d28d9; --accent-rgb:139,92,246; --accent-ink:#ffffff; }
+    [data-accent="fuchsia"]  { --accent:#d946ef; --accent-bright:#e879f9; --accent-dark:#a21caf; --accent-rgb:217,70,239; --accent-ink:#18041c; }
     [data-accent="pink"]     { --accent:#ec4899; --accent-bright:#f472b6; --accent-dark:#be185d; --accent-rgb:236,72,153; --accent-ink:#ffffff; }
-    [data-accent="crimson"]  { --accent:#e11d48; --accent-bright:#fb7185; --accent-dark:#be123c; --accent-rgb:225,29,72; --accent-ink:#ffffff; }
-    [data-accent="amber"]    { --accent:#d97706; --accent-bright:#f59e0b; --accent-dark:#b45309; --accent-rgb:217,119,6; --accent-ink:#160e03; }
+    [data-accent="espresso"] { --accent:#8b5a3c; --accent-bright:#b68364; --accent-dark:#683e26; --accent-rgb:139,90,60; --accent-ink:#fbf6f0; }
+
+    .subject-chip {
+      background: var(--row-bg);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      transition: all 0.14s ease;
+    }
+    .subject-chip:active { transform: scale(0.96); }
+    .subject-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -445,16 +462,18 @@
         <!-- Theme Color & Dark/Light Bar (collapsible) -->
         <div id="themeBar" class="hidden flex items-center justify-between gap-3 mt-2.5 pt-2.5 border-t border-white/[0.06]">
           <div class="flex flex-wrap items-center gap-2" id="accentPicker" aria-label="Цвет темы">
+            <button data-set-accent="red" title="Красный" class="swatch-dot" style="background:#ef4444"></button>
             <button data-set-accent="orange" title="Оранжевый" class="swatch-dot" style="background:#ff6b1a"></button>
-            <button data-set-accent="espresso" title="Кофейный" class="swatch-dot" style="background:#8b5a3c"></button>
-            <button data-set-accent="emerald" title="Изумрудный" class="swatch-dot" style="background:#10b981"></button>
+            <button data-set-accent="yellow" title="Жёлтый" class="swatch-dot" style="background:#eab308"></button>
+            <button data-set-accent="lime" title="Лаймовый" class="swatch-dot" style="background:#84cc16"></button>
+            <button data-set-accent="green" title="Зелёный" class="swatch-dot" style="background:#16a34a"></button>
             <button data-set-accent="teal" title="Бирюзовый" class="swatch-dot" style="background:#14b8a6"></button>
-            <button data-set-accent="cyan" title="Голубой" class="swatch-dot" style="background:#38bdf8"></button>
-            <button data-set-accent="indigo" title="Индиго" class="swatch-dot" style="background:#6366f1"></button>
-            <button data-set-accent="violet" title="Фиолетовый" class="swatch-dot" style="background:#a855f7"></button>
+            <button data-set-accent="sky" title="Голубой" class="swatch-dot" style="background:#38bdf8"></button>
+            <button data-set-accent="blue" title="Синий" class="swatch-dot" style="background:#3b82f6"></button>
+            <button data-set-accent="violet" title="Фиолетовый" class="swatch-dot" style="background:#8b5cf6"></button>
+            <button data-set-accent="fuchsia" title="Фуксия" class="swatch-dot" style="background:#d946ef"></button>
             <button data-set-accent="pink" title="Розовый" class="swatch-dot" style="background:#ec4899"></button>
-            <button data-set-accent="crimson" title="Рубиновый" class="swatch-dot" style="background:#e11d48"></button>
-            <button data-set-accent="amber" title="Янтарный" class="swatch-dot" style="background:#d97706"></button>
+            <button data-set-accent="espresso" title="Кофейный" class="swatch-dot" style="background:#8b5a3c"></button>
           </div>
           <button id="themeModeBtn" class="px-2.5 py-1.5 rounded-full btn-ghost text-[11px] font-semibold flex items-center gap-1.5 shrink-0 check-pop">
             <span id="themeModeIcon"></span>
@@ -574,10 +593,11 @@
           <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Выбери оценку</span>
           <div id="gradeValuePicker" class="grid grid-cols-3 gap-2 mt-2"></div>
         </div>
-        <label class="block">
-          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Предмет (обязательно)</span>
-          <input id="gradeSubjectInput" type="text" maxlength="50" placeholder="Например: математика" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-white placeholder-[#555963] focus:outline-none focus:border-accent-soft" />
-        </label>
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Выбери предмет</span>
+          <div id="gradeSubjectChips" class="flex flex-wrap gap-1.5 mt-2 max-h-44 overflow-y-auto no-scrollbar pr-0.5"></div>
+          <input id="gradeSubjectInput" type="text" maxlength="50" placeholder="Введи название предмета" class="hidden mt-2.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-white placeholder-[#555963] focus:outline-none focus:border-accent-soft" />
+        </div>
       </div>
       <button id="submitGradeBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Сохранить оценку</button>
     </div>
@@ -717,7 +737,7 @@
       </div>
 
       <button id="saveSettingsBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Сохранить</button>
-      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 3.0 · Оценки и светлая тема</p>
+      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 3.1 · Предметы и радуга</p>
     </div>
   </div>
 
@@ -1950,11 +1970,48 @@
       if (e.key === 'Enter') document.getElementById('submitExtraBtn').click();
     });
 
-    // ======== GRADES MODAL (NO WEEKDAY!) ========
+    // ======== GRADES MODAL (NO WEEKDAY, NEAT SUBJECT CHIPS!) ========
+    const SUBJECT_LISTS = {
+      kirill: [
+        'Программирование',
+        'Схемотехника',
+        'Физика',
+        'Вышмат',
+        'Англ',
+        'Физра',
+        'Нац. сопрот.'
+      ],
+      sister: [
+        'Укр. мова',
+        'Укр. лит.',
+        'Физика',
+        'Биология',
+        'География',
+        'Англ',
+        'Геометрия',
+        'Фин. грамот.',
+        'Ист. Украины',
+        'Здоровье и без.',
+        'Всемир. ист.',
+        'Гражд. обр.',
+        'Алгебра',
+        'Зарубеж. лит.',
+        'Право',
+        'Технологии',
+        'Физра',
+        'Искусство',
+        'Химия',
+        'Информатика'
+      ]
+    };
+
     const gradeModal = document.getElementById('gradeModal');
     const gradeSubjectInput = document.getElementById('gradeSubjectInput');
     let gradePerson = 'kirill';
     let selectedGradeVal = '5';
+    let selectedSubjectVal = '';
+    let isCustomSubject = false;
+
     function renderGradeValuePicker() {
       const scale = GRADE_SCALES[gradePerson] || GRADE_SCALES.kirill;
       const el = document.getElementById('gradeValuePicker');
@@ -1976,26 +2033,54 @@
         });
       });
     }
+
+    function renderSubjectChips() {
+      const subjects = SUBJECT_LISTS[gradePerson] || SUBJECT_LISTS.kirill;
+      const el = document.getElementById('gradeSubjectChips');
+      el.innerHTML = subjects.map(subj => {
+        const active = !isCustomSubject && selectedSubjectVal === subj;
+        return `<button type="button" data-subject-chip="${escapeHtml(subj)}" class="subject-chip px-3 py-1.5 rounded-full text-xs font-medium ${active ? 'active' : ''}">${escapeHtml(subj)}</button>`;
+      }).join('') + `<button type="button" data-subject-chip="__custom__" class="subject-chip px-3 py-1.5 rounded-full text-xs font-semibold ${isCustomSubject ? 'active' : ''}">+ Другой</button>`;
+
+      el.querySelectorAll('[data-subject-chip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.subjectChip;
+          if (val === '__custom__') {
+            isCustomSubject = true;
+            selectedSubjectVal = '';
+            gradeSubjectInput.classList.remove('hidden');
+            setTimeout(() => gradeSubjectInput.focus(), 40);
+          } else {
+            isCustomSubject = false;
+            selectedSubjectVal = val;
+            gradeSubjectInput.classList.add('hidden');
+            gradeSubjectInput.value = '';
+          }
+          renderSubjectChips();
+        });
+      });
+    }
+
     function openGradeModal(person) {
       gradePerson = person;
       const scale = GRADE_SCALES[person] || GRADE_SCALES.kirill;
       selectedGradeVal = scale[0];
+      selectedSubjectVal = '';
+      isCustomSubject = false;
       gradeSubjectInput.value = '';
-      gradeSubjectInput.placeholder = person === 'kirill'
-        ? 'Например: вышмат, программирование, физика'
-        : 'Например: алгебра, английский, история';
+      gradeSubjectInput.classList.add('hidden');
       document.getElementById('gradeModalSubtitle').textContent = person === 'kirill'
         ? `${getPersonName('kirill')} · 5-балльная система (макс. 5)`
         : `${getPersonName('sister')} · 12-балльная система (оплата с 8)`;
       renderGradeValuePicker();
+      renderSubjectChips();
       gradeModal.classList.remove('hidden');
-      setTimeout(() => gradeSubjectInput.focus(), 80);
     }
     document.getElementById('closeGradeBtn').addEventListener('click', () => gradeModal.classList.add('hidden'));
     gradeModal.addEventListener('click', (e) => { if (e.target === gradeModal) gradeModal.classList.add('hidden'); });
     document.getElementById('submitGradeBtn').addEventListener('click', () => {
-      const subject = gradeSubjectInput.value.trim();
-      if (!subject) { showToast('Укажи предмет'); return; }
+      const subject = isCustomSubject ? gradeSubjectInput.value.trim() : selectedSubjectVal;
+      if (!subject) { showToast(isCustomSubject ? 'Введи название предмета' : 'Выбери предмет'); return; }
       const reward = getGradeReward(gradePerson, selectedGradeVal);
       const w = ensureWeek(state, currentWeekKey);
       w.grades.unshift({
@@ -2164,10 +2249,26 @@
     const SUN_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
     const MOON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
 
+    const ACCENT_ALIAS = {
+      emerald: 'green',
+      cyan: 'sky',
+      indigo: 'blue',
+      crimson: 'red',
+      amber: 'yellow'
+    };
+    const VALID_ACCENTS = new Set(['red','orange','yellow','lime','green','teal','sky','blue','violet','fuchsia','pink','espresso']);
+
     function loadTheme() {
       try {
         const raw = localStorage.getItem(THEME_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const t = JSON.parse(raw);
+          if (t && t.accent) {
+            if (ACCENT_ALIAS[t.accent]) t.accent = ACCENT_ALIAS[t.accent];
+            if (!VALID_ACCENTS.has(t.accent)) t.accent = 'orange';
+          }
+          return t;
+        }
       } catch (e) {}
       return { mode: 'dark', accent: 'orange' };
     }
