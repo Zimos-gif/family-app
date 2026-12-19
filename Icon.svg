@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171a22"/>
+      <stop offset="100%" stop-color="#090a0d"/>
+    </linearGradient>
+    <radialGradient id="warmCorner" cx="85%" cy="85%" r="70%">
+      <stop offset="0%" stop-color="#ff6b1a" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#ff6b1a" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#090a0d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff994f"/>
+      <stop offset="50%" stop-color="#ff6b1a"/>
+      <stop offset="100%" stop-color="#e64d00"/>
+    </linearGradient>
+    <linearGradient id="houseBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d9dce3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect width="512" height="512" rx="112" fill="url(#warmCorner)"/>
+
+  <!-- Clean Bold Geometric House Roof -->
+  <path d="M108 238 242 122a22 22 0 0 1 28 0l134 116c12 10 5 29-11 29h-23v106a30 30 0 0 1-30 30H172a30 30 0 0 1-30-30V267h-23c-16 0-23-19-11-29Z"
+        fill="url(#houseBody)"/>
+
+  <!-- Sculpted Dark Inner Cutout / Checkmark Card -->
+  <rect x="192" y="244" width="128" height="128" rx="34" fill="#0d0f14"/>
+
+  <!-- Bold Vibrant Orange Checkmark -->
+  <path d="m226 308 22 22 42-46"
+        fill="none"
+        stroke="url(#orangeGrad)"
+        stroke-width="22"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+</svg>
