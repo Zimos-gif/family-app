@@ -48,33 +48,38 @@
     }
 
     html.light {
-      --bg: #f4f2ee;
-      --bg-2: #ece9e3;
-      --surface-top: rgba(255, 255, 255, 0.96);
-      --surface-bot: rgba(252, 251, 248, 0.98);
-      --ember-top: rgba(255, 255, 255, 0.98);
-      --ember-bot: rgba(250, 248, 244, 0.99);
-      --header-bg: rgba(244, 242, 238, 0.88);
-      --ink: #16171c;
-      --ink-soft: #2e3138;
-      --muted: #656a75;
-      --dim: #9aa0ab;
-      --line: rgba(22, 23, 28, 0.09);
-      --line-strong: rgba(22, 23, 28, 0.16);
-      --row-bg: rgba(22, 23, 28, 0.03);
-      --row-bg-2: rgba(22, 23, 28, 0.055);
-      --card-shadow: 0 8px 24px rgba(22, 23, 28, 0.06), 0 1px 2px rgba(22, 23, 28, 0.04);
-      --modal-backdrop: rgba(22, 23, 28, 0.45);
-      --select-bg: #ffffff;
+      --bg: #efe7db;
+      --bg-2: #e6dac8;
+      --surface-top: rgba(252, 248, 241, 0.96);
+      --surface-bot: rgba(246, 239, 228, 0.98);
+      --ember-top: rgba(253, 250, 244, 0.98);
+      --ember-bot: rgba(243, 234, 220, 0.99);
+      --header-bg: rgba(239, 231, 219, 0.9);
+      --ink: #241812;
+      --ink-soft: #433128;
+      --muted: #6f5b4e;
+      --dim: #9c8a7c;
+      --line: rgba(58, 39, 28, 0.11);
+      --line-strong: rgba(58, 39, 28, 0.2);
+      --row-bg: rgba(82, 54, 37, 0.045);
+      --row-bg-2: rgba(82, 54, 37, 0.085);
+      --card-shadow: 0 10px 28px rgba(58, 39, 28, 0.08), 0 1px 3px rgba(58, 39, 28, 0.05);
+      --modal-backdrop: rgba(36, 24, 18, 0.48);
+      --select-bg: #faf6f0;
       --accent-text: var(--accent-dark);
     }
 
-    /* Accent themes */
-    [data-accent="orange"] { --accent:#ff6b1a; --accent-bright:#ff8533; --accent-dark:#d94e07; --accent-rgb:255,107,26; --accent-ink:#0b0c10; }
-    [data-accent="emerald"] { --accent:#10b981; --accent-bright:#34d399; --accent-dark:#059669; --accent-rgb:16,185,129; --accent-ink:#04150e; }
-    [data-accent="cyan"] { --accent:#38bdf8; --accent-bright:#60cdff; --accent-dark:#0284c7; --accent-rgb:56,189,248; --accent-ink:#05141f; }
-    [data-accent="pink"] { --accent:#ec4899; --accent-bright:#f472b6; --accent-dark:#db2777; --accent-rgb:236,72,153; --accent-ink:#1a0510; }
-    [data-accent="violet"] { --accent:#a855f7; --accent-bright:#c084fc; --accent-dark:#7e22ce; --accent-rgb:168,85,247; --accent-ink:#12051f; }
+    /* Accent themes (10 options) */
+    [data-accent="orange"]   { --accent:#ff6b1a; --accent-bright:#ff8533; --accent-dark:#c94a08; --accent-rgb:255,107,26; --accent-ink:#0b0c10; }
+    [data-accent="espresso"] { --accent:#8b5a3c; --accent-bright:#b68364; --accent-dark:#683e26; --accent-rgb:139,90,60; --accent-ink:#fbf6f0; }
+    [data-accent="emerald"]  { --accent:#10b981; --accent-bright:#34d399; --accent-dark:#047857; --accent-rgb:16,185,129; --accent-ink:#04150e; }
+    [data-accent="teal"]     { --accent:#14b8a6; --accent-bright:#2dd4bf; --accent-dark:#0f766e; --accent-rgb:20,184,166; --accent-ink:#041413; }
+    [data-accent="cyan"]     { --accent:#38bdf8; --accent-bright:#60cdff; --accent-dark:#0369a1; --accent-rgb:56,189,248; --accent-ink:#05141f; }
+    [data-accent="indigo"]   { --accent:#6366f1; --accent-bright:#818cf8; --accent-dark:#4338ca; --accent-rgb:99,102,241; --accent-ink:#ffffff; }
+    [data-accent="violet"]   { --accent:#a855f7; --accent-bright:#c084fc; --accent-dark:#7e22ce; --accent-rgb:168,85,247; --accent-ink:#ffffff; }
+    [data-accent="pink"]     { --accent:#ec4899; --accent-bright:#f472b6; --accent-dark:#be185d; --accent-rgb:236,72,153; --accent-ink:#ffffff; }
+    [data-accent="crimson"]  { --accent:#e11d48; --accent-bright:#fb7185; --accent-dark:#be123c; --accent-rgb:225,29,72; --accent-ink:#ffffff; }
+    [data-accent="amber"]    { --accent:#d97706; --accent-bright:#f59e0b; --accent-dark:#b45309; --accent-rgb:217,119,6; --accent-ink:#160e03; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -207,16 +212,95 @@
     .border-accent-soft { border-color: var(--accent-border) !important; }
     .bg-accent-soft { background: var(--accent-soft) !important; }
 
-    /* Light mode typography & neutral surface overrides */
-    html.light .text-white { color: #16171c !important; }
+    /* Light mode (warm cream / espresso editorial style) */
+    html.light .text-white { color: #241812 !important; }
+    html.light .text-\[\#e2e4ea\], html.light .text-\[\#e4e6ec\], html.light .text-\[\#c7cbd4\] { color: #433128 !important; }
+    html.light .text-\[\#8c9099\], html.light .text-\[\#6d727d\] { color: #6f5b4e !important; }
+    html.light .text-\[\#555963\], html.light .text-\[\#444852\] { color: #9c8a7c !important; }
+    html.light .placeholder-\[\#555963\]::placeholder { color: #9c8a7c !important; }
     html.light .btn-ember.text-white, html.light .btn-ember .text-white { color: var(--accent-ink) !important; }
     html.light .bg-rose-500.text-white { color: #ffffff !important; }
-    html.light .text-emerald-300 { color: #059669 !important; }
-    html.light .text-rose-300 { color: #dc2626 !important; }
-    html.light #toast { background: #16171c !important; color: #f5f5f2 !important; }
-    html.light .bg-white\/\[0\.03\], html.light .bg-white\/\[0\.025\], html.light .bg-white\/\[0\.04\], html.light .bg-white\/\[0\.05\] { background: rgba(22, 23, 28, 0.04) !important; }
-    html.light .border-white\/\[0\.05\], html.light .border-white\/\[0\.06\], html.light .border-white\/\[0\.07\], html.light .border-white\/\[0\.08\], html.light .border-white\/\[0\.09\], html.light .border-white\/10, html.light .border-white\/12, html.light .border-white\/20 { border-color: rgba(22, 23, 28, 0.11) !important; }
-    html.light .divide-white\/\[0\.05\] > :not([hidden]) ~ :not([hidden]) { border-color: rgba(22, 23, 28, 0.08) !important; }
+    html.light .text-emerald-300 { color: #15803d !important; }
+    html.light .text-rose-300 { color: #b91c1c !important; }
+    html.light #toast { background: #2c1e16 !important; color: #faf6f0 !important; border-color: rgba(182, 131, 100, 0.45) !important; box-shadow: 0 10px 28px rgba(36, 24, 18, 0.25) !important; }
+    html.light .bg-white\/\[0\.03\], html.light .bg-white\/\[0\.025\], html.light .bg-white\/\[0\.04\], html.light .bg-white\/\[0\.05\], html.light .bg-white\/\[0\.07\], html.light .bg-white\/\[0\.08\] { background: rgba(82, 54, 37, 0.06) !important; }
+    html.light .border-white\/\[0\.05\], html.light .border-white\/\[0\.06\], html.light .border-white\/\[0\.07\], html.light .border-white\/\[0\.08\], html.light .border-white\/\[0\.09\], html.light .border-white\/10, html.light .border-white\/12, html.light .border-white\/20 { border-color: rgba(58, 39, 28, 0.14) !important; }
+    html.light .divide-white\/\[0\.05\] > :not([hidden]) ~ :not([hidden]) { border-color: rgba(58, 39, 28, 0.1) !important; }
+    html.light .card, html.light .card-ember { box-shadow: 0 8px 26px rgba(58, 39, 28, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+    html.light .btn-ember { box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+    html.light input { background: rgba(255, 252, 247, 0.9) !important; border-color: rgba(58, 39, 28, 0.18) !important; color: #241812 !important; }
+    html.light .picker-icon-ring { background: #faf6f0 !important; border-color: rgba(var(--accent-rgb), 0.35) !important; box-shadow: 0 12px 30px rgba(var(--accent-rgb), 0.16) !important; }
+
+    /* Custom option cards & pill buttons (replaces ugly native Android <select>) */
+    .choice-card {
+      background: var(--row-bg);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+    }
+    .choice-card:active { transform: scale(0.985); }
+    .choice-card.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.12);
+    }
+    .choice-card.selected-gold {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(251, 191, 36, 0.5);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
+    }
+    .choice-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid var(--dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.18s ease;
+    }
+    .choice-card.selected .choice-radio { border-color: var(--accent); }
+    .choice-card.selected .choice-radio::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .choice-card.selected-gold .choice-radio { border-color: #f59e0b; }
+    .choice-card.selected-gold .choice-radio::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #f59e0b;
+    }
+    .day-pill {
+      background: var(--row-bg);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .day-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .grade-pill {
+      background: var(--row-bg);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      transition: all 0.16s ease;
+    }
+    .grade-pill:active { transform: scale(0.96); }
+    .grade-pill.active {
+      background: var(--accent-soft-2);
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.18);
+    }
 
     /* Swatch dots */
     .swatch-dot {
@@ -265,7 +349,7 @@
   <div id="rolePickerScreen" class="hidden min-h-screen flex items-center justify-center p-5">
     <div class="w-full max-w-md space-y-7">
       <div class="text-center space-y-4">
-        <div class="relative w-20 h-20 rounded-full mx-auto flex items-center justify-center bg-[#12141a] border border-[#ff6b1a]/35 shadow-[0_0_48px_rgba(255,107,26,0.28)]">
+        <div class="picker-icon-ring relative w-20 h-20 rounded-full mx-auto flex items-center justify-center bg-[#12141a] border border-[#ff6b1a]/35 shadow-[0_0_48px_rgba(255,107,26,0.28)]">
           <svg class="ember-glow-svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--accent-bright)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5 12 3l9 7.5" />
             <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
@@ -359,15 +443,20 @@
         </div>
 
         <!-- Theme Color & Dark/Light Bar (collapsible) -->
-        <div id="themeBar" class="hidden flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-white/[0.06]">
-          <div class="flex items-center gap-2" id="accentPicker" aria-label="Цвет темы">
+        <div id="themeBar" class="hidden flex items-center justify-between gap-3 mt-2.5 pt-2.5 border-t border-white/[0.06]">
+          <div class="flex flex-wrap items-center gap-2" id="accentPicker" aria-label="Цвет темы">
             <button data-set-accent="orange" title="Оранжевый" class="swatch-dot" style="background:#ff6b1a"></button>
+            <button data-set-accent="espresso" title="Кофейный" class="swatch-dot" style="background:#8b5a3c"></button>
             <button data-set-accent="emerald" title="Изумрудный" class="swatch-dot" style="background:#10b981"></button>
+            <button data-set-accent="teal" title="Бирюзовый" class="swatch-dot" style="background:#14b8a6"></button>
             <button data-set-accent="cyan" title="Голубой" class="swatch-dot" style="background:#38bdf8"></button>
-            <button data-set-accent="pink" title="Розовый" class="swatch-dot" style="background:#ec4899"></button>
+            <button data-set-accent="indigo" title="Индиго" class="swatch-dot" style="background:#6366f1"></button>
             <button data-set-accent="violet" title="Фиолетовый" class="swatch-dot" style="background:#a855f7"></button>
+            <button data-set-accent="pink" title="Розовый" class="swatch-dot" style="background:#ec4899"></button>
+            <button data-set-accent="crimson" title="Рубиновый" class="swatch-dot" style="background:#e11d48"></button>
+            <button data-set-accent="amber" title="Янтарный" class="swatch-dot" style="background:#d97706"></button>
           </div>
-          <button id="themeModeBtn" class="px-2.5 py-1 rounded-full btn-ghost text-[11px] font-semibold flex items-center gap-1.5 check-pop">
+          <button id="themeModeBtn" class="px-2.5 py-1.5 rounded-full btn-ghost text-[11px] font-semibold flex items-center gap-1.5 shrink-0 check-pop">
             <span id="themeModeIcon"></span>
             <span id="themeModeLabel">Тёмная</span>
           </button>
@@ -390,21 +479,21 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="space-y-3">
+      <div class="space-y-3.5">
         <label class="block">
           <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Название блюда (обязательно)</span>
-          <input id="cookingDishInput" type="text" maxlength="60" placeholder="Например: борщ, паста, сырники" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-white placeholder-[#555963] focus:outline-none focus:border-[#ff6b1a]" />
+          <input id="cookingDishInput" type="text" maxlength="60" placeholder="Например: борщ, паста, сырники" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-white placeholder-[#555963] focus:outline-none focus:border-accent-soft" />
         </label>
-        <label class="block">
+        <div>
           <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">День недели</span>
-          <select id="cookingDaySelect" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-white focus:outline-none focus:border-[#ff6b1a]"></select>
-        </label>
+          <div id="cookingDayPicker" class="grid grid-cols-7 gap-1.5 mt-1.5"></div>
+        </div>
       </div>
       <button id="submitCookingBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Отметить готовку</button>
     </div>
   </div>
 
-  <!-- Add Extra Chore Modal -->
+  <!-- Add Extra Chore Modal (custom styled cards, NO native select!) -->
   <div id="extraModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm">
     <div class="card w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -413,25 +502,84 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="space-y-3">
+      <div class="space-y-3.5">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Выбери тип дела</span>
+          <div id="extraTypeCards" class="space-y-2 mt-2">
+            <button type="button" data-extra-type="kitchen" class="choice-card selected-gold w-full rounded-2xl p-3 flex items-center justify-between gap-3 text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3Z"/><path d="M9 4v3M12 3v4M15 4v3"/><path d="M2 12h20"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-white leading-tight">Уборка на кухне</p>
+                  <p id="extraKitchenRateHint" class="text-[11px] font-bold text-gold mt-0.5">+50 ₴ сразу</p>
+                </div>
+              </div>
+              <span class="choice-radio"></span>
+            </button>
+            <button type="button" data-extra-type="cooking" class="choice-card w-full rounded-2xl p-3 flex items-center justify-between gap-3 text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18"/><path d="M5 11v5a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/><path d="M12 3v2"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-white leading-tight">Дополнительная готовка</p>
+                  <p class="text-[11px] text-[#8c9099] mt-0.5">Сумму решают родители</p>
+                </div>
+              </div>
+              <span class="choice-radio"></span>
+            </button>
+            <button type="button" data-extra-type="other" class="choice-card w-full rounded-2xl p-3 flex items-center justify-between gap-3 text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-white leading-tight">Другое дело</p>
+                  <p class="text-[11px] text-[#8c9099] mt-0.5">Сумму решают родители</p>
+                </div>
+              </div>
+              <span class="choice-radio"></span>
+            </button>
+          </div>
+        </div>
         <label class="block">
-          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Тип дела</span>
-          <select id="extraTypeSelect" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-white focus:outline-none focus:border-[#ff6b1a]">
-            <option value="kitchen">Дополнительная уборка на кухне (+50 ₴)</option>
-            <option value="cooking">Дополнительная готовка (решают родители)</option>
-            <option value="other">Другое дело (решают родители)</option>
-          </select>
+          <span id="extraTitleLabel" class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Комментарий (необязательно)</span>
+          <input id="extraTitleInput" type="text" maxlength="60" placeholder="Например: помыл(а) плиту и посуду" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-white placeholder-[#555963] focus:outline-none focus:border-accent-soft" />
         </label>
-        <label class="block">
-          <span id="extraTitleLabel" class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Описание</span>
-          <input id="extraTitleInput" type="text" maxlength="60" placeholder="Например: убрал(а) кухню вне графика" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-white placeholder-[#555963] focus:outline-none focus:border-[#ff6b1a]" />
-        </label>
-        <label class="block">
+        <div>
           <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">День недели</span>
-          <select id="extraDaySelect" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-white focus:outline-none focus:border-[#ff6b1a]"></select>
+          <div id="extraDayPicker" class="grid grid-cols-7 gap-1.5 mt-1.5"></div>
+        </div>
+      </div>
+      <button id="submitExtraBtn" class="w-full py-3 rounded-full btn-gold text-sm font-bold check-pop">Добавить дело</button>
+    </div>
+  </div>
+
+  <!-- Add Grade Modal (no weekday needed!) -->
+  <div id="gradeModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div class="card w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-serif-display text-xl font-semibold text-white">Добавить оценку</h2>
+          <p id="gradeModalSubtitle" class="text-[11px] text-[#8c9099] mt-0.5"></p>
+        </div>
+        <button id="closeGradeBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center check-pop">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3.5">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Выбери оценку</span>
+          <div id="gradeValuePicker" class="grid grid-cols-3 gap-2 mt-2"></div>
+        </div>
+        <label class="block">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Предмет (обязательно)</span>
+          <input id="gradeSubjectInput" type="text" maxlength="50" placeholder="Например: математика" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-white placeholder-[#555963] focus:outline-none focus:border-accent-soft" />
         </label>
       </div>
-      <button id="submitExtraBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Добавить дело</button>
+      <button id="submitGradeBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Сохранить оценку</button>
     </div>
   </div>
 
@@ -492,12 +640,59 @@
         <div class="grid grid-cols-2 gap-3">
           <label class="block">
             <span class="text-xs text-[#8c9099]">За неделю (5/5), ₴</span>
-            <input id="inputBaseAmount" type="number" min="0" step="10" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white focus:outline-none focus:border-[#ff6b1a]" />
+            <input id="inputBaseAmount" type="number" min="0" step="10" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white focus:outline-none focus:border-accent-soft" />
           </label>
           <label class="block">
             <span class="text-xs text-[#8c9099]">Доп. кухня, ₴</span>
-            <input id="inputExtraKitchenAmount" type="number" min="0" step="10" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white focus:outline-none focus:border-[#ff6b1a]" />
+            <input id="inputExtraKitchenAmount" type="number" min="0" step="10" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white focus:outline-none focus:border-accent-soft" />
           </label>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-3 border-t border-white/[0.07]">
+        <h3 class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8c9099]">Расценки за оценки, ₴</h3>
+        <div>
+          <p id="settingsKirillGradesTitle" class="text-[11px] font-semibold text-accent mb-1.5">Кирилл (5-балльная система, макс. 5)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="block">
+              <span class="text-[11px] text-[#8c9099]">Оценка 5</span>
+              <input id="rateK5" type="number" min="0" step="5" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white focus:outline-none focus:border-accent-soft" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-[#8c9099]">Оценка 4.5</span>
+              <input id="rateK45" type="number" min="0" step="5" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white focus:outline-none focus:border-accent-soft" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-[#8c9099]">Оценка 4</span>
+              <input id="rateK4" type="number" min="0" step="5" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white focus:outline-none focus:border-accent-soft" />
+            </label>
+          </div>
+        </div>
+        <div>
+          <p id="settingsSisterGradesTitle" class="text-[11px] font-semibold text-accent mb-1.5">Настя (12-балльная система)</p>
+          <div class="grid grid-cols-5 gap-1.5">
+            <label class="block">
+              <span class="text-[11px] text-[#8c9099]">12</span>
+              <input id="rateS12" type="number" min="0" step="5" class="mt-1 w-full px-2 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white text-center focus:outline-none focus:border-accent-soft" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-[#8c9099]">11</span>
+              <input id="rateS11" type="number" min="0" step="5" class="mt-1 w-full px-2 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white text-center focus:outline-none focus:border-accent-soft" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-[#8c9099]">10</span>
+              <input id="rateS10" type="number" min="0" step="5" class="mt-1 w-full px-2 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white text-center focus:outline-none focus:border-accent-soft" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-[#8c9099]">9</span>
+              <input id="rateS9" type="number" min="0" step="5" class="mt-1 w-full px-2 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white text-center focus:outline-none focus:border-accent-soft" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] text-[#8c9099]">8</span>
+              <input id="rateS8" type="number" min="0" step="5" class="mt-1 w-full px-2 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white text-center focus:outline-none focus:border-accent-soft" />
+            </label>
+          </div>
+          <p class="text-[10px] text-[#6d727d] mt-1">Оценки ниже 8 у Насти (в том числе 5) и ниже 4 у Кирилла не оплачиваются.</p>
         </div>
       </div>
 
@@ -522,7 +717,7 @@
       </div>
 
       <button id="saveSettingsBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Сохранить</button>
-      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 2.5 · Готовка в обзоре</p>
+      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 3.0 · Оценки и светлая тема</p>
     </div>
   </div>
 
@@ -563,6 +758,7 @@
       user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>',
       sister: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.4 0 4.2 1.9 4.2 4.3a4.2 4.2 0 1 1-8.4 0C7.8 4.9 9.6 3 12 3Z"/><path d="M5 20.5c1.5-4 4.2-6 7-6s5.5 2 7 6"/></svg>',
       parents: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg>',
+      grade: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>',
     };
 
     const STORAGE_KEY = 'family_chores_state_v3';
@@ -633,6 +829,46 @@
       return weekKey === currentMonKey ? `Эта неделя · ${range}` : range;
     }
 
+    // IMPORTANT: Keep grading scales strictly separate!
+    // Kirill: 5-point university scale (max 5; 5 is best = 30 ₴, 4.5 = 30 ₴, 4 = 20 ₴)
+    // Nastya: 12-point school scale (12 = 35 ₴, 11/10 = 30 ₴, 9 = 20 ₴, 8 = 10 ₴; 5 is BAD = 0 ₴!)
+    const GRADE_SCALES = {
+      kirill: ['5', '4.5', '4'],
+      sister: ['12', '11', '10', '9', '8']
+    };
+
+    const DEFAULT_GRADE_RATES = {
+      kirill: { '5': 30, '4.5': 30, '4': 20 },
+      sister: { '12': 35, '11': 30, '10': 30, '9': 20, '8': 10 }
+    };
+
+    function ensureGradeRates(st) {
+      if (!st.settings) st.settings = {};
+      if (!st.settings.gradeRates) {
+        st.settings.gradeRates = {
+          kirill: { ...DEFAULT_GRADE_RATES.kirill },
+          sister: { ...DEFAULT_GRADE_RATES.sister }
+        };
+      } else {
+        if (!st.settings.gradeRates.kirill) st.settings.gradeRates.kirill = { ...DEFAULT_GRADE_RATES.kirill };
+        if (!st.settings.gradeRates.sister) st.settings.gradeRates.sister = { ...DEFAULT_GRADE_RATES.sister };
+        Object.keys(DEFAULT_GRADE_RATES.kirill).forEach(k => {
+          if (typeof st.settings.gradeRates.kirill[k] !== 'number') st.settings.gradeRates.kirill[k] = DEFAULT_GRADE_RATES.kirill[k];
+        });
+        Object.keys(DEFAULT_GRADE_RATES.sister).forEach(k => {
+          if (typeof st.settings.gradeRates.sister[k] !== 'number') st.settings.gradeRates.sister[k] = DEFAULT_GRADE_RATES.sister[k];
+        });
+      }
+      return st.settings.gradeRates;
+    }
+
+    function getGradeReward(person, gradeStr) {
+      const rates = ensureGradeRates(state);
+      const map = rates[person] || {};
+      const val = map[String(gradeStr)];
+      return typeof val === 'number' && !Number.isNaN(val) ? val : 0;
+    }
+
     function defaultState() {
       return {
         settings: {
@@ -640,22 +876,30 @@
           sisterName: 'Настя',
           baseAmount: 300,
           extraKitchenAmount: 50,
+          gradeRates: {
+            kirill: { ...DEFAULT_GRADE_RATES.kirill },
+            sister: { ...DEFAULT_GRADE_RATES.sister }
+          }
         },
         weeks: {}
       };
     }
 
     function ensureWeek(st, weekKey) {
+      ensureGradeRates(st);
       if (!st.weeks[weekKey]) {
         st.weeks[weekKey] = {
           kitchen: {},
           chinchilla: {},
           cooking: { kirill: null, sister: null },
           fridayOwner: null,
-          extras: []
+          extras: [],
+          grades: []
         };
       }
       const w = st.weeks[weekKey];
+      if (!Array.isArray(w.extras)) w.extras = [];
+      if (!Array.isArray(w.grades)) w.grades = [];
       ['kirill', 'sister'].forEach(p => {
         if (typeof w.cooking[p] === 'number') {
           w.cooking[p] = { dayIdx: w.cooking[p], dish: 'Домашнее блюдо' };
@@ -793,8 +1037,12 @@
         }
       });
 
+      const myGrades = (weekData.grades || []).filter(g => g.person === person);
+      const gradesMoney = myGrades.reduce((sum, g) => sum + (Number(g.reward) || 0), 0);
+
       const earnedBase = allMandatoryDone ? baseAmount : 0;
-      const totalMoney = earnedBase + fixedBonusMoney;
+      const choresMoney = earnedBase + fixedBonusMoney;
+      const totalMoney = choresMoney + gradesMoney;
       const pct = mandatoryTotal > 0 ? Math.round((mandatoryDone / mandatoryTotal) * 100) : 0;
 
       return {
@@ -810,6 +1058,10 @@
         earnedBase,
         baseAmount,
         fixedBonusMoney,
+        choresMoney,
+        grades: myGrades,
+        gradesCount: myGrades.length,
+        gradesMoney,
         pendingCount,
         totalMoney,
         pct,
@@ -852,6 +1104,14 @@
       week.extras = week.extras.filter(e => e.id !== id);
       saveState();
       showToast('Дело удалено');
+      render();
+    }
+
+    function removeGrade(id) {
+      const week = ensureWeek(state, currentWeekKey);
+      week.grades = (week.grades || []).filter(g => g.id !== id);
+      saveState();
+      showToast('Оценка удалена');
       render();
     }
 
@@ -1066,13 +1326,19 @@
             <div class="h-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-bright)] rounded-full transition-all duration-500" style="width:${st.pct}%; box-shadow: 0 0 14px var(--accent-glow);"></div>
           </div>
 
-          <div class="mt-4 pt-3.5 border-t border-white/[0.08] flex items-center justify-between gap-2 flex-wrap">
-            <p class="text-xs text-[#8c9099] font-medium">
-              Норма ${st.baseAmount} ₴ ${st.allMandatoryDone ? '<span class="text-emerald-300 font-semibold">· выполнено ✓</span>' : `· осталось ${st.mandatoryTotal - st.mandatoryDone}`}
-            </p>
-            <div class="flex items-center gap-2">
-              ${pendingLabel ? `<span class="text-[10px] uppercase tracking-wider text-gold font-bold">${pendingLabel}</span>` : ''}
-              <span class="px-3.5 py-1 rounded-full btn-ember text-sm font-extrabold">${st.totalMoney} ₴</span>
+          <div class="mt-4 pt-3.5 border-t border-white/[0.08] space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <p class="text-xs text-[#8c9099] font-medium">
+                Норма ${st.baseAmount} ₴ ${st.allMandatoryDone ? '<span class="text-emerald-300 font-semibold">· выполнено ✓</span>' : `· осталось ${st.mandatoryTotal - st.mandatoryDone}`}
+              </p>
+              <div class="flex items-center gap-2">
+                ${pendingLabel ? `<span class="text-[10px] uppercase tracking-wider text-gold font-bold">${pendingLabel}</span>` : ''}
+                <span class="px-3.5 py-1 rounded-full btn-ember text-sm font-extrabold">${st.totalMoney} ₴</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap text-[11px] font-semibold">
+              <span class="text-[#8c9099]">Дела: <span class="text-white">${st.choresMoney} ₴</span></span>
+              <span class="text-[#8c9099]">Оценки: <span class="text-emerald-300">+${st.gradesMoney} ₴</span>${st.gradesCount ? ` (${st.gradesCount})` : ''}</span>
             </div>
           </div>
         </section>
@@ -1214,6 +1480,46 @@
           ` : ''}
         </section>
 
+        <!-- Grades Section (separate block, no weekday) -->
+        <section class="card rounded-3xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-[#8c9099] font-semibold">Учёба · без привязки к дню</p>
+              <h3 class="font-serif-display text-xl font-semibold text-white mt-0.5">Оценки</h3>
+              <p class="text-xs text-[#8c9099] mt-0.5">${
+                person === 'kirill'
+                  ? `5: +${getGradeReward('kirill', '5')} ₴ · 4.5: +${getGradeReward('kirill', '4.5')} ₴ · 4: +${getGradeReward('kirill', '4')} ₴`
+                  : `12: +${getGradeReward('sister', '12')} ₴ · 11/10: +${getGradeReward('sister', '10')} ₴ · 9: +${getGradeReward('sister', '9')} ₴ · 8: +${getGradeReward('sister', '8')} ₴`
+              }</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full border text-xs font-bold shrink-0 ${st.gradesMoney > 0 ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300' : 'bg-white/[0.04] border-white/[0.09] text-[#8c9099]'}">+${st.gradesMoney} ₴</span>
+          </div>
+
+          <button data-action="open-grade" data-person="${person}"
+            class="w-full py-3 px-4 rounded-full btn-ember text-sm font-bold check-pop flex items-center justify-center gap-2">
+            <span>+</span><span>Добавить оценку</span>
+          </button>
+
+          ${st.grades.length > 0 ? `
+            <div class="space-y-2 pt-2 border-t border-white/[0.07]">
+              ${st.grades.map(gr => `
+                <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="min-w-[2.5rem] h-10 px-2 rounded-xl icon-box flex items-center justify-center font-serif-display text-lg font-bold shrink-0">${escapeHtml(gr.grade)}</span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-white break-words">${escapeHtml(gr.subject)}</p>
+                      <p class="text-[11px] font-bold text-emerald-300">+${gr.reward} ₴</p>
+                    </div>
+                  </div>
+                  <button data-action="remove-grade" data-id="${gr.id}" class="text-xs text-[#8c9099] hover:text-rose-300 px-2 py-1 font-semibold shrink-0">Удалить</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <p class="text-xs text-[#6d727d] text-center py-1">На этой неделе оценок пока нет.</p>
+          `}
+        </section>
+
         ${renderWeekOverviewSection(week, 'Общий график семьи (только просмотр)')}
       `;
     }
@@ -1316,9 +1622,15 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-[11px] text-[#8c9099] pt-2 border-t border-white/[0.07]">
-            <span>Норма: ${st.allMandatoryDone ? `${st.earnedBase} ₴ ✓` : `0 / ${st.baseAmount} ₴`}</span>
-            <span>Бонусы: +${st.fixedBonusMoney} ₴${st.pendingCount ? ` (${st.pendingCount} ждущих)` : ''}</span>
+          <div class="space-y-1 text-[11px] text-[#8c9099] pt-2 border-t border-white/[0.07]">
+            <div class="flex items-center justify-between gap-2">
+              <span>Норма: ${st.allMandatoryDone ? `<span class="text-emerald-300 font-semibold">${st.earnedBase} ₴ ✓</span>` : `0 / ${st.baseAmount} ₴`}</span>
+              <span>Бонусы: +${st.fixedBonusMoney} ₴${st.pendingCount ? ` (${st.pendingCount} жд.)` : ''}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>За оценки (${st.gradesCount}):</span>
+              <span class="font-bold text-emerald-300">+${st.gradesMoney} ₴</span>
+            </div>
           </div>
         </div>
       `;
@@ -1359,6 +1671,38 @@
             </div>
           ` : `
             <p class="text-sm text-[#6d727d] py-3 text-center">На этой неделе пока никто ничего не отметил.</p>
+          `}
+        </section>
+
+        <!-- Separate Weekly Grades Summary (Parents) -->
+        <section class="card rounded-3xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-[#8c9099] font-semibold">Учёба · итоги недели</p>
+              <h3 class="font-serif-display text-xl font-semibold text-white mt-0.5">Оценки за неделю</h3>
+            </div>
+            <span class="text-xs font-bold text-emerald-300">+${k.gradesMoney + s.gradesMoney} ₴</span>
+          </div>
+          ${(week.grades || []).length > 0 ? `
+            <div class="space-y-2">
+              ${(week.grades || []).map(gr => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="min-w-[2.5rem] h-10 px-2 rounded-xl icon-box flex items-center justify-center font-serif-display text-lg font-bold shrink-0">${escapeHtml(gr.grade)}</span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-white leading-snug break-words">${escapeHtml(gr.subject)}</p>
+                      <p class="text-xs text-[#8c9099] mt-0.5">${escapeHtml(getPersonName(gr.person))}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">+${gr.reward} ₴</span>
+                    <button data-action="remove-grade" data-id="${gr.id}" class="text-[11px] text-[#8c9099] hover:text-rose-300 px-1 py-1 font-semibold">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <p class="text-sm text-[#6d727d] py-2 text-center">На этой неделе оценок пока не добавляли.</p>
           `}
         </section>
 
@@ -1454,6 +1798,8 @@
             render();
           } else if (action === 'open-extra') openExtraModal(btn.dataset.person);
           else if (action === 'remove-extra') removeExtra(btn.dataset.id);
+          else if (action === 'open-grade') openGradeModal(btn.dataset.person);
+          else if (action === 'remove-grade') removeGrade(btn.dataset.id);
           else if (action === 'edit-reward') openBonusRewardModal(btn.dataset.id);
           else if (action === 'copy-card') {
             const num = btn.dataset.card;
@@ -1493,18 +1839,31 @@
       render();
     });
 
-    const dayOpts = DAYS.map(d => `<option value="${d.idx}">${d.full}</option>`).join('');
-    document.getElementById('cookingDaySelect').innerHTML = dayOpts;
-    document.getElementById('extraDaySelect').innerHTML = dayOpts;
+    function renderDayPicker(containerId, selectedIdx, onSelect) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = DAYS.map(d => `
+        <button type="button" data-day-pill="${d.idx}" class="day-pill py-2 rounded-xl text-xs font-semibold ${d.idx === selectedIdx ? 'active' : ''}">${d.short}</button>
+      `).join('');
+      el.querySelectorAll('[data-day-pill]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.dayPill);
+          onSelect(idx);
+          el.querySelectorAll('[data-day-pill]').forEach(b => b.classList.toggle('active', Number(b.dataset.dayPill) === idx));
+        });
+      });
+    }
 
     const cookingModal = document.getElementById('cookingModal');
     let cookingPerson = 'kirill';
+    let cookingDayIdx = getTodayIdx();
     function openCookingModal(person) {
       cookingPerson = person;
       const w = ensureWeek(state, currentWeekKey);
       const cur = w.cooking[person];
       document.getElementById('cookingDishInput').value = cur ? cur.dish : '';
-      document.getElementById('cookingDaySelect').value = String(cur ? cur.dayIdx : getTodayIdx());
+      cookingDayIdx = cur ? cur.dayIdx : getTodayIdx();
+      renderDayPicker('cookingDayPicker', cookingDayIdx, (idx) => { cookingDayIdx = idx; });
       cookingModal.classList.remove('hidden');
       setTimeout(() => document.getElementById('cookingDishInput').focus(), 80);
     }
@@ -1514,7 +1873,7 @@
       const dish = document.getElementById('cookingDishInput').value.trim();
       if (!dish) { showToast('Напиши, что именно приготовил(а)'); return; }
       const w = ensureWeek(state, currentWeekKey);
-      w.cooking[cookingPerson] = { dayIdx: Number(document.getElementById('cookingDaySelect').value), dish };
+      w.cooking[cookingPerson] = { dayIdx: cookingDayIdx, dish };
       saveState();
       cookingModal.classList.add('hidden');
       showToast('Готовка отмечена ✓');
@@ -1525,16 +1884,24 @@
     });
 
     const extraModal = document.getElementById('extraModal');
-    const extraTypeSelect = document.getElementById('extraTypeSelect');
     const extraTitleInput = document.getElementById('extraTitleInput');
     const extraTitleLabel = document.getElementById('extraTitleLabel');
     let extraPerson = 'kirill';
-    function syncExtraLabels() {
-      const t = extraTypeSelect.value;
-      if (t === 'cooking') {
+    let extraTypeVal = 'kitchen';
+    let extraDayIdx = getTodayIdx();
+    function syncExtraCards() {
+      const rateHint = document.getElementById('extraKitchenRateHint');
+      if (rateHint) rateHint.textContent = `+${state.settings.extraKitchenAmount} ₴ сразу`;
+      document.querySelectorAll('#extraTypeCards [data-extra-type]').forEach(card => {
+        const t = card.dataset.extraType;
+        const active = t === extraTypeVal;
+        card.classList.toggle('selected', active && t !== 'kitchen');
+        card.classList.toggle('selected-gold', active && t === 'kitchen');
+      });
+      if (extraTypeVal === 'cooking') {
         extraTitleLabel.textContent = 'Что именно приготовил(а)? (обязательно)';
         extraTitleInput.placeholder = 'Например: сырники, паста, оладьи';
-      } else if (t === 'kitchen') {
+      } else if (extraTypeVal === 'kitchen') {
         extraTitleLabel.textContent = 'Комментарий (необязательно)';
         extraTitleInput.placeholder = 'Например: помыл(а) плиту и посуду';
       } else {
@@ -1542,20 +1909,25 @@
         extraTitleInput.placeholder = 'Например: пропылесосил(а) зал';
       }
     }
-    extraTypeSelect.addEventListener('change', syncExtraLabels);
+    document.querySelectorAll('#extraTypeCards [data-extra-type]').forEach(card => {
+      card.addEventListener('click', () => {
+        extraTypeVal = card.dataset.extraType;
+        syncExtraCards();
+      });
+    });
     function openExtraModal(person) {
       extraPerson = person;
-      extraTypeSelect.value = 'kitchen';
+      extraTypeVal = 'kitchen';
       extraTitleInput.value = '';
-      document.getElementById('extraDaySelect').value = String(getTodayIdx());
-      syncExtraLabels();
+      extraDayIdx = getTodayIdx();
+      renderDayPicker('extraDayPicker', extraDayIdx, (idx) => { extraDayIdx = idx; });
+      syncExtraCards();
       extraModal.classList.remove('hidden');
-      setTimeout(() => extraTitleInput.focus(), 80);
     }
     document.getElementById('closeExtraBtn').addEventListener('click', () => extraModal.classList.add('hidden'));
     extraModal.addEventListener('click', (e) => { if (e.target === extraModal) extraModal.classList.add('hidden'); });
     document.getElementById('submitExtraBtn').addEventListener('click', () => {
-      const cat = extraTypeSelect.value;
+      const cat = extraTypeVal;
       let title = extraTitleInput.value.trim();
       if ((cat === 'cooking' || cat === 'other') && !title) {
         showToast(cat === 'cooking' ? 'Напиши, что именно приготовил(а)' : 'Напиши, что именно сделал(а)');
@@ -1566,7 +1938,7 @@
       w.extras.unshift({
         id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         person: extraPerson, category: cat, title,
-        dayIdx: Number(document.getElementById('extraDaySelect').value),
+        dayIdx: extraDayIdx,
         reward: null, ts: Date.now(),
       });
       saveState();
@@ -1576,6 +1948,71 @@
     });
     extraTitleInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') document.getElementById('submitExtraBtn').click();
+    });
+
+    // ======== GRADES MODAL (NO WEEKDAY!) ========
+    const gradeModal = document.getElementById('gradeModal');
+    const gradeSubjectInput = document.getElementById('gradeSubjectInput');
+    let gradePerson = 'kirill';
+    let selectedGradeVal = '5';
+    function renderGradeValuePicker() {
+      const scale = GRADE_SCALES[gradePerson] || GRADE_SCALES.kirill;
+      const el = document.getElementById('gradeValuePicker');
+      el.className = scale.length === 3 ? 'grid grid-cols-3 gap-2 mt-2' : 'grid grid-cols-3 sm:grid-cols-5 gap-2 mt-2';
+      el.innerHTML = scale.map(val => {
+        const reward = getGradeReward(gradePerson, val);
+        const active = val === selectedGradeVal;
+        return `
+          <button type="button" data-grade-val="${val}" class="grade-pill rounded-2xl py-2.5 px-2 text-center ${active ? 'active' : ''}">
+            <div class="font-serif-display text-xl font-bold text-white leading-none">${val}</div>
+            <div class="text-[11px] font-bold text-emerald-300 mt-1">+${reward} ₴</div>
+          </button>
+        `;
+      }).join('');
+      el.querySelectorAll('[data-grade-val]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedGradeVal = btn.dataset.gradeVal;
+          el.querySelectorAll('[data-grade-val]').forEach(b => b.classList.toggle('active', b.dataset.gradeVal === selectedGradeVal));
+        });
+      });
+    }
+    function openGradeModal(person) {
+      gradePerson = person;
+      const scale = GRADE_SCALES[person] || GRADE_SCALES.kirill;
+      selectedGradeVal = scale[0];
+      gradeSubjectInput.value = '';
+      gradeSubjectInput.placeholder = person === 'kirill'
+        ? 'Например: вышмат, программирование, физика'
+        : 'Например: алгебра, английский, история';
+      document.getElementById('gradeModalSubtitle').textContent = person === 'kirill'
+        ? `${getPersonName('kirill')} · 5-балльная система (макс. 5)`
+        : `${getPersonName('sister')} · 12-балльная система (оплата с 8)`;
+      renderGradeValuePicker();
+      gradeModal.classList.remove('hidden');
+      setTimeout(() => gradeSubjectInput.focus(), 80);
+    }
+    document.getElementById('closeGradeBtn').addEventListener('click', () => gradeModal.classList.add('hidden'));
+    gradeModal.addEventListener('click', (e) => { if (e.target === gradeModal) gradeModal.classList.add('hidden'); });
+    document.getElementById('submitGradeBtn').addEventListener('click', () => {
+      const subject = gradeSubjectInput.value.trim();
+      if (!subject) { showToast('Укажи предмет'); return; }
+      const reward = getGradeReward(gradePerson, selectedGradeVal);
+      const w = ensureWeek(state, currentWeekKey);
+      w.grades.unshift({
+        id: 'gr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        person: gradePerson,
+        grade: selectedGradeVal,
+        subject,
+        reward,
+        ts: Date.now()
+      });
+      saveState();
+      gradeModal.classList.add('hidden');
+      showToast(`Оценка ${selectedGradeVal} добавлена: +${reward} ₴`);
+      render();
+    });
+    gradeSubjectInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('submitGradeBtn').click();
     });
 
     const bonusRewardModal = document.getElementById('bonusRewardModal');
@@ -1606,10 +2043,21 @@
 
     const settingsModal = document.getElementById('settingsModal');
     document.getElementById('settingsBtn').addEventListener('click', () => {
+      const rates = ensureGradeRates(state);
       document.getElementById('inputKirillName').value = state.settings.kirillName;
       document.getElementById('inputSisterName').value = state.settings.sisterName;
       document.getElementById('inputBaseAmount').value = state.settings.baseAmount;
       document.getElementById('inputExtraKitchenAmount').value = state.settings.extraKitchenAmount;
+      document.getElementById('settingsKirillGradesTitle').textContent = `${state.settings.kirillName} (5-балльная система, макс. 5)`;
+      document.getElementById('settingsSisterGradesTitle').textContent = `${state.settings.sisterName} (12-балльная система)`;
+      document.getElementById('rateK5').value = rates.kirill['5'];
+      document.getElementById('rateK45').value = rates.kirill['4.5'];
+      document.getElementById('rateK4').value = rates.kirill['4'];
+      document.getElementById('rateS12').value = rates.sister['12'];
+      document.getElementById('rateS11').value = rates.sister['11'];
+      document.getElementById('rateS10').value = rates.sister['10'];
+      document.getElementById('rateS9').value = rates.sister['9'];
+      document.getElementById('rateS8').value = rates.sister['8'];
       settingsModal.classList.remove('hidden');
     });
     document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
@@ -1627,6 +2075,20 @@
       if (sn) state.settings.sisterName = sn;
       state.settings.baseAmount = Math.max(0, Number(document.getElementById('inputBaseAmount').value) || 0);
       state.settings.extraKitchenAmount = Math.max(0, Number(document.getElementById('inputExtraKitchenAmount').value) || 0);
+      state.settings.gradeRates = {
+        kirill: {
+          '5': Math.max(0, Number(document.getElementById('rateK5').value) || 0),
+          '4.5': Math.max(0, Number(document.getElementById('rateK45').value) || 0),
+          '4': Math.max(0, Number(document.getElementById('rateK4').value) || 0),
+        },
+        sister: {
+          '12': Math.max(0, Number(document.getElementById('rateS12').value) || 0),
+          '11': Math.max(0, Number(document.getElementById('rateS11').value) || 0),
+          '10': Math.max(0, Number(document.getElementById('rateS10').value) || 0),
+          '9': Math.max(0, Number(document.getElementById('rateS9').value) || 0),
+          '8': Math.max(0, Number(document.getElementById('rateS8').value) || 0),
+        }
+      };
       saveState();
       settingsModal.classList.add('hidden');
       showToast('Настройки сохранены ✓');
@@ -1717,7 +2179,7 @@
       root.setAttribute('data-accent', t.accent || 'orange');
 
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', t.mode === 'light' ? '#f4f2ee' : '#090a0d');
+      if (meta) meta.setAttribute('content', t.mode === 'light' ? '#efe7db' : '#090a0d');
 
       const iconEl = document.getElementById('themeModeIcon');
       const labelEl = document.getElementById('themeModeLabel');
