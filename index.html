@@ -794,7 +794,7 @@
       </div>
 
       <button id="saveSettingsBtn" class="w-full py-3 rounded-full btn-ember text-sm font-bold check-pop">Сохранить</button>
-      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 4.2 · Статус выплат</p>
+      <p class="text-center text-[10px] text-[#555963] -mt-2 tracking-wider uppercase">Версия 4.4 · Кнопка «Беру!»</p>
     </div>
   </div>
 
@@ -810,10 +810,19 @@
       <div class="space-y-3.5">
         <div>
           <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Кому</span>
-          <div id="ptTargetPicker" class="grid grid-cols-3 gap-2 mt-1.5">
+          <div id="ptTargetPicker" class="grid grid-cols-2 gap-2 mt-1.5">
             <button type="button" data-pt-target="kirill" class="day-pill py-2 rounded-xl text-xs font-semibold active">Кирилл</button>
             <button type="button" data-pt-target="sister" class="day-pill py-2 rounded-xl text-xs font-semibold">Настя</button>
+            <button type="button" data-pt-target="any" class="day-pill py-2 rounded-xl text-xs font-semibold">Кто угодно</button>
             <button type="button" data-pt-target="both" class="day-pill py-2 rounded-xl text-xs font-semibold">Обоим</button>
+          </div>
+          <p id="ptTargetHint" class="text-[10px] text-[#6d727d] mt-1 hidden">Увидят оба — сделает и получит бонус тот, кто возьмётся.</p>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#8c9099]">Тип задания</span>
+          <div class="grid grid-cols-2 gap-2 mt-1.5">
+            <button type="button" id="ptReqBtn" class="day-pill active py-2 rounded-xl text-xs font-semibold">Обязательное</button>
+            <button type="button" id="ptOptBtn" class="day-pill py-2 rounded-xl text-xs font-semibold">По желанию</button>
           </div>
         </div>
         <label class="block">
@@ -1110,11 +1119,13 @@
     }
     function notifyNewParentTask(task) {
       const rewardTxt = task.hasBonus ? ` (+${task.reward} ₴)` : ' (без бонуса)';
-      const bodyTxt = `${task.title}${rewardTxt}`;
-      showToast(`Новое задание: ${bodyTxt}`);
+      const optTxt = task.isOptional ? ' · по желанию' : '';
+      const whoTxt = task.person === 'any' ? ' · кто угодно' : '';
+      const bodyTxt = `${task.title}${rewardTxt}${optTxt}${whoTxt}`;
+      showToast(task.isOptional ? `Предложение: ${bodyTxt}` : `Новое задание: ${bodyTxt}`);
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
-          new Notification('Новое задание от родителей', {
+          new Notification(task.isOptional ? 'Предложение от родителей' : 'Новое задание от родителей', {
             body: `${bodyTxt} · ${DAYS[task.dayIdx]?.short || ''}`,
             icon: 'icon-192.png',
             badge: 'icon-192.png',
@@ -1137,7 +1148,7 @@
           const seen = loadSeenTaskIds();
           Object.values(state.weeks || {}).forEach(w => {
             (w.parentTasks || []).forEach(t => {
-              if (t.person === activeRole && !t.done && !prevIds.has(t.id) && !seen.has(t.id)) {
+              if ((t.person === activeRole || t.person === 'any') && !t.done && !prevIds.has(t.id) && !seen.has(t.id)) {
                 notifyNewParentTask(t);
               }
             });
@@ -1236,11 +1247,12 @@
         }
       });
 
-      const myParentTasks = (weekData.parentTasks || []).filter(t => t.person === person);
+      const myParentTasks = (weekData.parentTasks || []).filter(t => t.person === person || t.person === 'any');
       let parentBonusMoney = 0;
       let parentTasksDoneCount = 0;
       myParentTasks.forEach(t => {
-        if (t.done) {
+        const doneByMe = t.person === 'any' ? (t.done && t.doneBy === person) : t.done;
+        if (doneByMe) {
           parentTasksDoneCount += 1;
           if (t.hasBonus && typeof t.reward === 'number') {
             parentBonusMoney += t.reward;
@@ -1330,18 +1342,69 @@
       render();
     }
 
-    function toggleParentTask(id) {
+    function claimParentTask(id, actorPerson) {
+      const week = ensureWeek(state, currentWeekKey);
+      const t = (week.parentTasks || []).find(x => x.id === id);
+      if (!t || t.person !== 'any') return;
+      const actor = (actorPerson === 'kirill' || actorPerson === 'sister') ? actorPerson : activeRole;
+      if (t.claimedBy && t.claimedBy !== actor) {
+        showToast(`Уже взял(а): ${getPersonName(t.claimedBy)}`);
+        return;
+      }
+      t.claimedBy = actor;
+      t.claimedAt = Date.now();
+      saveState();
+      showToast('Отмечено: ты взял(а) задание ✓');
+      render();
+    }
+
+    function unclaimParentTask(id, actorPerson) {
+      const week = ensureWeek(state, currentWeekKey);
+      const t = (week.parentTasks || []).find(x => x.id === id);
+      if (!t || t.person !== 'any' || t.done) return;
+      const actor = (actorPerson === 'kirill' || actorPerson === 'sister') ? actorPerson : activeRole;
+      if (t.claimedBy && t.claimedBy !== actor && !isAdminDevice && activeRole !== 'parents') {
+        return;
+      }
+      t.claimedBy = null;
+      t.claimedAt = null;
+      saveState();
+      showToast('Задание снова свободно');
+      render();
+    }
+
+    function toggleParentTask(id, actorPerson) {
       const week = ensureWeek(state, currentWeekKey);
       const t = (week.parentTasks || []).find(x => x.id === id);
       if (!t) return;
-      t.done = !t.done;
-      t.doneAt = t.done ? Date.now() : null;
-      saveState();
-      if (t.done) {
-        showToast(t.hasBonus ? `Задание выполнено: +${t.reward} ₴ ✓` : 'Задание выполнено ✓');
-      } else {
-        showToast('Отметка снята');
+      const actor = (actorPerson === 'kirill' || actorPerson === 'sister') ? actorPerson : activeRole;
+      if (t.person === 'any') {
+        if (!t.done && t.claimedBy && t.claimedBy !== actor) {
+          showToast(`Уже взял(а): ${getPersonName(t.claimedBy)}`);
+          return;
+        }
+        if (t.done && t.doneBy && t.doneBy !== actor && !isAdminDevice && activeRole !== 'parents') {
+          showToast(`Уже выполнил(а): ${getPersonName(t.doneBy)}`);
+          return;
+        }
       }
+      if (t.done) {
+        t.done = false;
+        t.doneBy = null;
+        t.doneAt = null;
+        showToast('Отметка снята');
+      } else {
+        t.done = true;
+        if (t.person === 'any') {
+          t.claimedBy = t.claimedBy || actor;
+          t.doneBy = t.claimedBy;
+        } else {
+          t.doneBy = t.person;
+        }
+        t.doneAt = Date.now();
+        showToast(t.hasBonus ? `Задание выполнено: +${t.reward} ₴ ✓` : 'Задание выполнено ✓');
+      }
+      saveState();
       render();
     }
 
@@ -1361,10 +1424,11 @@
     }
 
     function shareTaskText(task) {
-      const who = getPersonName(task.person);
+      const who = task.person === 'any' ? 'кто угодно (по желанию)' : getPersonName(task.person);
       const dayTxt = DAYS[task.dayIdx]?.full || '';
+      const optTxt = task.isOptional ? ' (необязательно)' : '';
       const bonusTxt = task.hasBonus ? `Бонус: +${task.reward} ₴` : 'Без бонуса';
-      const text = `Задание для ${who} (${dayTxt}): ${task.title}. ${bonusTxt}. Открой график: https://zimos-gif.github.io/family-app/`;
+      const text = `${task.isOptional ? 'Предложение' : 'Задание'} (${who}, ${dayTxt}): ${task.title}${optTxt}. ${bonusTxt}. Открой график: https://zimos-gif.github.io/family-app/`;
       if (navigator.share) {
         navigator.share({ title: 'Новое задание', text }).catch(() => {});
       } else {
@@ -1564,11 +1628,21 @@
         });
       }
       st.parentTasks.filter(pt => pt.dayIdx === todayIdx).forEach(pt => {
+        const parts = ['От родителей'];
+        if (pt.isOptional) parts.push('по желанию');
+        if (pt.person === 'any') {
+          if (pt.done && pt.doneBy) parts.push(`выполнил(а): ${getPersonName(pt.doneBy)}`);
+          else if (pt.claimedBy === person) parts.push('взял(а) ты');
+          else if (pt.claimedBy) parts.push(`взял(а): ${getPersonName(pt.claimedBy)}`);
+          else parts.push('свободно');
+        }
+        parts.push(pt.hasBonus ? `+${pt.reward} ₴` : 'без бонуса');
         todayTasks.push({
           type: 'parent-task', taskId: pt.id, icon: ICONS.star,
           title: pt.title,
-          subtitle: `От родителей · ${pt.hasBonus ? `+${pt.reward} ₴` : 'без бонуса'}`,
+          subtitle: parts.join(' · '),
           done: Boolean(pt.done), isBonus: Boolean(pt.hasBonus),
+          rawPt: pt,
         });
       });
 
@@ -1580,23 +1654,56 @@
           </div>
           ${todayTasks.length > 0 ? `
             <div class="space-y-2.5">
-              ${todayTasks.map(t => `
-                <button data-action="${t.type === 'kitchen' ? 'toggle-kitchen' : (t.type === 'parent-task' ? 'toggle-parent-task' : 'toggle-chin')}" ${t.taskId ? `data-id="${t.taskId}"` : `data-day="${t.dayIdx}" data-person="${person}"`}
-                  class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left check-pop ${
-                    t.done
-                      ? 'bg-emerald-500/10 border-emerald-400/35'
-                      : (t.isBonus ? 'row-gold' : 'bg-white/[0.03] border-white/[0.08] hover:border-accent-soft')
-                  }">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-10 h-10 rounded-xl icon-box flex items-center justify-center shrink-0">${t.icon}</span>
-                    <div class="min-w-0">
-                      <p class="font-semibold text-sm ${t.done ? 'line-through text-[#8c9099]' : 'text-white'}">${t.title}</p>
-                      <p class="text-xs text-[#8c9099] mt-0.5">${escapeHtml(t.subtitle)}</p>
+              ${todayTasks.map(t => {
+                if (t.type === 'parent-task' && t.rawPt && t.rawPt.person === 'any' && !t.done) {
+                  const pt = t.rawPt;
+                  if (!pt.claimedBy) {
+                    return `
+                      <div class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${t.isBonus ? 'row-gold' : 'bg-white/[0.03] border-white/[0.08]'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <span class="w-10 h-10 rounded-xl icon-box flex items-center justify-center shrink-0">${t.icon}</span>
+                          <div class="min-w-0">
+                            <p class="font-semibold text-sm text-white break-words">${escapeHtml(t.title)}</p>
+                            <p class="text-xs text-[#8c9099] mt-0.5">${escapeHtml(t.subtitle)}</p>
+                          </div>
+                        </div>
+                        <button data-action="claim-parent-task" data-id="${pt.id}" data-person="${person}" class="px-3.5 py-2 rounded-full btn-ember text-xs font-bold shrink-0 check-pop">Беру!</button>
+                      </div>
+                    `;
+                  }
+                  if (pt.claimedBy !== person) {
+                    return `
+                      <div class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border bg-white/[0.025] border-white/[0.07] opacity-80">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <span class="w-10 h-10 rounded-xl icon-box flex items-center justify-center shrink-0">${t.icon}</span>
+                          <div class="min-w-0">
+                            <p class="font-semibold text-sm text-white break-words">${escapeHtml(t.title)}</p>
+                            <p class="text-xs text-[#8c9099] mt-0.5">${escapeHtml(t.subtitle)}</p>
+                          </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.09] text-[11px] font-semibold text-[#8c9099] shrink-0">Занято</span>
+                      </div>
+                    `;
+                  }
+                }
+                return `
+                  <button data-action="${t.type === 'kitchen' ? 'toggle-kitchen' : (t.type === 'parent-task' ? 'toggle-parent-task' : 'toggle-chin')}" ${t.taskId ? `data-id="${t.taskId}" data-person="${person}"` : `data-day="${t.dayIdx}" data-person="${person}"`}
+                    class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left check-pop ${
+                      t.done
+                        ? 'bg-emerald-500/10 border-emerald-400/35'
+                        : (t.isBonus ? 'row-gold' : 'bg-white/[0.03] border-white/[0.08] hover:border-accent-soft')
+                    }">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-10 h-10 rounded-xl icon-box flex items-center justify-center shrink-0">${t.icon}</span>
+                      <div class="min-w-0">
+                        <p class="font-semibold text-sm ${t.done ? 'line-through text-[#8c9099]' : 'text-white'}">${escapeHtml(t.title)}</p>
+                        <p class="text-xs text-[#8c9099] mt-0.5">${escapeHtml(t.subtitle)}</p>
+                      </div>
                     </div>
-                  </div>
-                  ${renderCheckbox(t.done)}
-                </button>
-              `).join('')}
+                    ${renderCheckbox(t.done)}
+                  </button>
+                `;
+              }).join('')}
             </div>
           ` : `
             <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-4 flex items-center gap-3">
@@ -1621,8 +1728,8 @@
       const newTasksBanner = unseenTasks.length > 0 ? `
         <section class="rounded-2xl p-3.5 row-gold flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[10px] uppercase tracking-[0.18em] text-gold font-bold">Новое задание от родителей</p>
-            <p class="text-sm font-semibold text-white mt-0.5 break-words">${escapeHtml(unseenTasks[0].title)} · ${DAYS[unseenTasks[0].dayIdx]?.short || ''}${unseenTasks[0].hasBonus ? ` (+${unseenTasks[0].reward} ₴)` : ''}</p>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-gold font-bold">${unseenTasks[0].isOptional ? 'Предложение от родителей · по желанию' : 'Новое задание от родителей'}</p>
+            <p class="text-sm font-semibold text-white mt-0.5 break-words">${escapeHtml(unseenTasks[0].title)} · ${DAYS[unseenTasks[0].dayIdx]?.short || ''}${unseenTasks[0].person === 'any' ? ' · кто угодно' : ''}${unseenTasks[0].hasBonus ? ` (+${unseenTasks[0].reward} ₴)` : ''}</p>
           </div>
           <button data-action="ack-parent-task" data-id="${unseenTasks[0].id}" class="px-3 py-1.5 rounded-full btn-gold text-xs font-bold shrink-0 check-pop">Понятно</button>
         </section>
@@ -1846,23 +1953,83 @@
             </div>
             ${st.parentTasks.length > 0 ? `
               <div class="space-y-2">
-                ${st.parentTasks.map(pt => `
-                  <button data-action="toggle-parent-task" data-id="${pt.id}"
-                    class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left check-pop ${
-                      pt.done
-                        ? 'bg-emerald-500/10 border-emerald-400/35'
-                        : (pt.hasBonus ? 'row-gold' : 'bg-white/[0.03] border-white/[0.08]')
-                    }">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">${ICONS.star}</span>
-                      <div class="min-w-0">
-                        <p class="text-sm font-semibold ${pt.done ? 'line-through text-[#8c9099]' : 'text-white'} break-words">${escapeHtml(pt.title)}</p>
-                        <p class="text-[11px] font-semibold mt-0.5 ${pt.hasBonus ? 'text-gold' : 'text-[#8c9099]'}">${DAYS[pt.dayIdx]?.short || ''} · ${pt.hasBonus ? `+${pt.reward} ₴` : 'без бонуса'}</p>
+                ${st.parentTasks.map(pt => {
+                  const isAny = pt.person === 'any';
+                  const claimedByMe = isAny && pt.claimedBy === person;
+                  const claimedByOther = isAny && pt.claimedBy && pt.claimedBy !== person;
+                  const bonusTxt = pt.hasBonus ? `+${pt.reward} ₴` : 'без бонуса';
+                  const optTxt = pt.isOptional ? ' · по желанию' : '';
+                  const metaWho = isAny
+                    ? (pt.done && pt.doneBy
+                        ? ` · выполнил(а): ${escapeHtml(getPersonName(pt.doneBy))}`
+                        : (claimedByMe ? ' · взял(а) ты' : (claimedByOther ? ` · взял(а): ${escapeHtml(getPersonName(pt.claimedBy))}` : ' · свободно')))
+                    : '';
+
+                  if (isAny && !pt.done && !pt.claimedBy) {
+                    return `
+                      <div class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${pt.hasBonus ? 'row-gold' : 'bg-white/[0.03] border-white/[0.08]'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">${ICONS.star}</span>
+                          <div class="min-w-0">
+                            <p class="text-sm font-semibold text-white break-words">${escapeHtml(pt.title)}</p>
+                            <p class="text-[11px] font-semibold mt-0.5 ${pt.hasBonus ? 'text-gold' : 'text-[#8c9099]'}">${DAYS[pt.dayIdx]?.short || ''}${optTxt}${metaWho} · ${bonusTxt}</p>
+                          </div>
+                        </div>
+                        <button data-action="claim-parent-task" data-id="${pt.id}" data-person="${person}" class="px-3.5 py-2 rounded-full btn-ember text-xs font-bold shrink-0 check-pop">Беру!</button>
                       </div>
-                    </div>
-                    ${renderCheckbox(Boolean(pt.done))}
-                  </button>
-                `).join('')}
+                    `;
+                  }
+                  if (isAny && !pt.done && claimedByOther) {
+                    return `
+                      <div class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border bg-white/[0.025] border-white/[0.07] opacity-80">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">${ICONS.star}</span>
+                          <div class="min-w-0">
+                            <p class="text-sm font-semibold text-white break-words">${escapeHtml(pt.title)}</p>
+                            <p class="text-[11px] font-semibold mt-0.5 text-[#8c9099]">${DAYS[pt.dayIdx]?.short || ''}${optTxt}${metaWho} · ${bonusTxt}</p>
+                          </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.09] text-[11px] font-semibold text-[#8c9099] shrink-0">Занято</span>
+                      </div>
+                    `;
+                  }
+                  if (isAny && !pt.done && claimedByMe) {
+                    return `
+                      <div class="w-full rounded-2xl border p-3.5 space-y-2.5 ${pt.hasBonus ? 'row-gold' : 'bg-accent-soft border-accent-soft'}">
+                        <div class="flex items-center justify-between gap-3">
+                          <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">${ICONS.star}</span>
+                            <div class="min-w-0">
+                              <p class="text-sm font-semibold text-white break-words">${escapeHtml(pt.title)}</p>
+                              <p class="text-[11px] font-semibold mt-0.5 ${pt.hasBonus ? 'text-gold' : 'text-accent'}">${DAYS[pt.dayIdx]?.short || ''}${optTxt}${metaWho} · ${bonusTxt}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <button data-action="toggle-parent-task" data-id="${pt.id}" data-person="${person}" class="flex-1 py-2 rounded-full btn-done text-xs font-bold check-pop">Выполнено ✓</button>
+                          <button data-action="unclaim-parent-task" data-id="${pt.id}" data-person="${person}" class="px-3.5 py-2 rounded-full btn-ghost text-xs font-semibold check-pop">Отказаться</button>
+                        </div>
+                      </div>
+                    `;
+                  }
+                  return `
+                    <button data-action="toggle-parent-task" data-id="${pt.id}" data-person="${person}"
+                      class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left check-pop ${
+                        pt.done
+                          ? 'bg-emerald-500/10 border-emerald-400/35'
+                          : (pt.hasBonus ? 'row-gold' : 'bg-white/[0.03] border-white/[0.08]')
+                      }">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">${ICONS.star}</span>
+                        <div class="min-w-0">
+                          <p class="text-sm font-semibold ${pt.done ? 'line-through text-[#8c9099]' : 'text-white'} break-words">${escapeHtml(pt.title)}</p>
+                          <p class="text-[11px] font-semibold mt-0.5 ${pt.hasBonus ? 'text-gold' : 'text-[#8c9099]'}">${DAYS[pt.dayIdx]?.short || ''}${optTxt}${metaWho} · ${bonusTxt}</p>
+                        </div>
+                      </div>
+                      ${renderCheckbox(Boolean(pt.done))}
+                    </button>
+                  `;
+                }).join('')}
               </div>
             ` : `<p class="text-xs text-[#6d727d]">Пока новых заданий нет.</p>`}
             ${showNotifPrompt ? `
@@ -2013,9 +2180,10 @@
 
       (week.parentTasks || []).forEach(pt => {
         if (!pt.done) return;
+        const winner = pt.person === 'any' ? (pt.doneBy || 'kirill') : pt.person;
         feed.push({
-          icon: ICONS.star, who: pt.person,
-          text: `Задание от родителей: ${pt.title}`,
+          icon: ICONS.star, who: winner,
+          text: `${pt.isOptional ? 'По желанию' : 'Задание от родителей'}: ${pt.title}`,
           day: DAYS[pt.dayIdx]?.short || '',
           badge: pt.hasBonus ? `+${pt.reward} ₴` : '✓ без бонуса',
           badgeCls: pt.hasBonus ? 'badge-gold' : 'bg-white/[0.04] border-white/[0.09] text-emerald-300',
@@ -2162,7 +2330,7 @@
                     <span class="w-9 h-9 rounded-xl icon-box flex items-center justify-center shrink-0">${ICONS.star}</span>
                     <div class="min-w-0">
                       <p class="text-sm font-semibold ${pt.done ? 'line-through text-[#8c9099]' : 'text-white'} break-words">${escapeHtml(pt.title)}</p>
-                      <p class="text-[11px] text-[#8c9099] mt-0.5">${escapeHtml(getPersonName(pt.person))} · ${DAYS[pt.dayIdx]?.short || ''} · ${pt.hasBonus ? `<span class="text-gold font-bold">+${pt.reward} ₴</span>` : 'без бонуса'}${pt.done ? ' · <span class="text-emerald-300 font-semibold">выполнено ✓</span>' : ''}</p>
+                      <p class="text-[11px] text-[#8c9099] mt-0.5">${pt.person === 'any' ? (pt.done && pt.doneBy ? `<span class="text-white font-semibold">${escapeHtml(getPersonName(pt.doneBy))}</span>` : (pt.claimedBy ? `<span class="text-accent font-semibold">взял(а): ${escapeHtml(getPersonName(pt.claimedBy))}</span>` : 'Кто угодно')) : escapeHtml(getPersonName(pt.person))}${pt.isOptional ? ' · по желанию' : ''} · ${DAYS[pt.dayIdx]?.short || ''} · ${pt.hasBonus ? `<span class="text-gold font-bold">+${pt.reward} ₴</span>` : 'без бонуса'}${pt.done ? ' · <span class="text-emerald-300 font-semibold">выполнено ✓</span>' : ''}</p>
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
@@ -2339,7 +2507,9 @@
           else if (action === 'open-grade') openGradeModal(btn.dataset.person);
           else if (action === 'remove-grade') removeGrade(btn.dataset.id);
           else if (action === 'open-parent-task') openParentTaskModal();
-          else if (action === 'toggle-parent-task') toggleParentTask(btn.dataset.id);
+          else if (action === 'claim-parent-task') claimParentTask(btn.dataset.id, btn.dataset.person);
+          else if (action === 'unclaim-parent-task') unclaimParentTask(btn.dataset.id, btn.dataset.person);
+          else if (action === 'toggle-parent-task') toggleParentTask(btn.dataset.id, btn.dataset.person);
           else if (action === 'remove-parent-task') removeParentTask(btn.dataset.id);
           else if (action === 'ack-parent-task') acknowledgeParentTask(btn.dataset.id);
           else if (action === 'share-parent-task') {
@@ -2799,11 +2969,16 @@
     let ptTarget = 'kirill';
     let ptDayIdx = getTodayIdx();
     let ptHasBonus = true;
+    let ptIsOptional = false;
 
     function syncPtUI() {
       document.querySelectorAll('#ptTargetPicker [data-pt-target]').forEach(b => {
         b.classList.toggle('active', b.dataset.ptTarget === ptTarget);
       });
+      const hint = document.getElementById('ptTargetHint');
+      if (hint) hint.classList.toggle('hidden', ptTarget !== 'any');
+      document.getElementById('ptReqBtn').classList.toggle('active', !ptIsOptional);
+      document.getElementById('ptOptBtn').classList.toggle('active', ptIsOptional);
       document.getElementById('ptBonusYesBtn').classList.toggle('active', ptHasBonus);
       document.getElementById('ptBonusNoBtn').classList.toggle('active', !ptHasBonus);
       ptBonusAmountWrap.classList.toggle('hidden', !ptHasBonus);
@@ -2811,6 +2986,8 @@
     document.querySelectorAll('#ptTargetPicker [data-pt-target]').forEach(b => {
       b.addEventListener('click', () => { ptTarget = b.dataset.ptTarget; syncPtUI(); });
     });
+    document.getElementById('ptReqBtn').addEventListener('click', () => { ptIsOptional = false; syncPtUI(); });
+    document.getElementById('ptOptBtn').addEventListener('click', () => { ptIsOptional = true; syncPtUI(); });
     document.getElementById('ptBonusYesBtn').addEventListener('click', () => { ptHasBonus = true; syncPtUI(); });
     document.getElementById('ptBonusNoBtn').addEventListener('click', () => { ptHasBonus = false; syncPtUI(); });
     const ptBonusDisplay = document.getElementById('ptBonusDisplay');
@@ -2825,9 +3002,10 @@
     });
 
     function openParentTaskModal() {
-      ptTarget = 'kirill';
+      ptTarget = 'any';
       ptDayIdx = getTodayIdx();
       ptHasBonus = true;
+      ptIsOptional = false;
       ptTitleInput.value = '';
       ptBonusInput.value = '50';
       syncSlider(ptBonusInput, ptBonusDisplay);
@@ -2852,15 +3030,21 @@
           person: p,
           title,
           dayIdx: ptDayIdx,
+          isOptional: ptIsOptional,
           hasBonus: ptHasBonus,
           reward,
           done: false,
+          claimedBy: null,
+          doneBy: null,
           ts: Date.now()
         });
       });
       saveState();
       parentTaskModal.classList.add('hidden');
-      showToast(ptTarget === 'both' ? 'Задание отправлено обоим ✓' : `Задание отправлено: ${getPersonName(ptTarget)} ✓`);
+      const sentLabel = ptTarget === 'both'
+        ? 'обоим'
+        : (ptTarget === 'any' ? 'всем (кто угодно)' : getPersonName(ptTarget));
+      showToast(`${ptIsOptional ? 'Предложение' : 'Задание'} отправлено: ${sentLabel} ✓`);
       render();
     });
     ptTitleInput.addEventListener('keydown', (e) => {
